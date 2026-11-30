@@ -12,6 +12,15 @@ function toScheduledAt(date, hour) {
     return local.toISOString().slice(0, 19) + 'Z'
 }
 
+// returns the hours that can still be booked on a date (for today, these are the hours that havent passed yet)
+function availableHours(date) {
+    const now = new Date()
+    if (date === now.toLocaleDateString('en-CA')) {
+        return HOURS.filter((h) => h > now.getHours())
+    }
+    return HOURS
+}
+
 export default function TestDriveForm({ vehicleId }) {
     const { user } = useAuth()
     const [type, setType] = useState('virtual')
@@ -21,12 +30,28 @@ export default function TestDriveForm({ vehicleId }) {
     const [error, setError] = useState('')
     const [booked, setBooked] = useState(null) // the booked test drive
 
+    function handleDateChange(e) {
+        const newDate = e.target.value
+        setDate(newDate)
+        // if the chosen hour has already passed on the new date, pick the first one left
+        const hours = availableHours(newDate)
+        if (hours.length === 0) {
+            setHour('')
+        } else if (!hours.includes(Number(hour))) {
+            setHour(String(hours[0]))
+        }
+    }
+
     async function handleSubmit(e) {
         e.preventDefault()
         setError('')
         setBooked(null)
         if (!date) {
             setError('Choose a date')
+            return
+        }
+        if (!hour) {
+            setError('Choose a time')
             return
         }
 
@@ -61,6 +86,18 @@ export default function TestDriveForm({ vehicleId }) {
         )
     }
 
+    const hours = availableHours(date)
+    let timeInput = (
+        <select value={hour} onChange={(e) => setHour(e.target.value)}>
+            {hours.map((h) => (
+                <option key={h} value={h}>{h}:00</option>
+            ))}
+        </select>
+    )
+    if (hours.length === 0) {
+        timeInput = <span>No times left today, choose another date</span>
+    }
+
     let result = null
     if (booked) {
         result = <p>Test drive booked for {formatDateTime(booked.scheduledAt)} (<Link to="/account">view your test drives</Link>)</p>
@@ -79,15 +116,11 @@ export default function TestDriveForm({ vehicleId }) {
                 </p>
                 <p>
                     <label>Date </label>
-                    <input type="date" min={new Date().toLocaleDateString('en-CA')} value={date} onChange={(e) => setDate(e.target.value)} />
+                    <input type="date" min={new Date().toLocaleDateString('en-CA')} value={date} onChange={handleDateChange} />
                 </p>
                 <p>
                     <label>Time </label>
-                    <select value={hour} onChange={(e) => setHour(e.target.value)}>
-                        {HOURS.map((h) => (
-                            <option key={h} value={h}>{h}:00</option>
-                        ))}
-                    </select>
+                    {timeInput}
                 </p>
                 {addressInput}
                 <button type="submit">Book test drive</button>

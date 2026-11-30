@@ -13,7 +13,7 @@ export default function Admin() {
         return (
             <div>
                 <h2>Admin</h2>
-                <p><Link to="/login">Log in</Link> with an admin account to see this page</p>
+                <p>You must be logged in with an admin account to see this page</p>
             </div>
         )
     }
