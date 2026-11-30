@@ -5,6 +5,7 @@ import { formatPrice } from '../format.js'
 import Reviews from '../components/Reviews.jsx'
 import LoanCalculator from '../components/LoanCalculator.jsx'
 import SavingsCalculator from '../components/SavingsCalculator.jsx'
+import TestDriveForm from '../components/TestDriveForm.jsx'
 
 export default function VehicleDetails() {
     const { id } = useParams()
@@ -69,6 +70,7 @@ export default function VehicleDetails() {
             <p>{cartMessage}</p>
             <SavingsCalculator key={'savings-' + vehicle.id} vehicleId={vehicle.id} batteryKwh={vehicle.batteryKwh} rangeKm={vehicle.rangeKm} />
             <LoanCalculator key={vehicle.id} vehiclePrice={vehicle.price} />
+            <TestDriveForm key={'test-drive-' + vehicle.id} vehicleId={vehicle.id} />
             <Reviews vehicleId={vehicle.id} />
             <Link to="/">Back to vehicles</Link>
         </div>

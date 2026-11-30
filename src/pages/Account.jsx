@@ -1,9 +1,14 @@
 import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import { api } from '../api.js'
-import { formatPrice } from '../format.js'
+import { formatPrice, formatDateTime } from '../format.js'
+
+const TEST_DRIVE_TYPES = { at_home: 'At home', virtual: 'Virtual' }
 
 export default function Account() {
     const [orders, setOrders] = useState([])
+    const [testDrives, setTestDrives] = useState([])
+    const [testDriveError, setTestDriveError] = useState('')
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const [fullName, setFullName] = useState('')
@@ -17,8 +22,8 @@ export default function Account() {
     const [addressMessage, setAddressMessage] = useState('')
 
     useEffect(() => {
-        Promise.all([api('GET', '/api/users/me'), api('GET', '/api/orders')])
-        .then(([userJson, ordersJson]) => {
+        Promise.all([api('GET', '/api/users/me'), api('GET', '/api/orders'), api('GET', '/api/test-drives')])
+        .then(([userJson, ordersJson, testDrivesJson]) => {
             setFullName(userJson.data.firstName + ' ' + userJson.data.lastName)
             setRole(userJson.data.role)
             const shipping = userJson.data.defaultShipping
@@ -30,6 +35,7 @@ export default function Account() {
                 setPostalCode(shipping.postalCode)
             }
             setOrders(ordersJson.data)
+            setTestDrives(testDrivesJson.data)
         })
         .catch((err) => setError(err.message))
         .finally(() => setLoading(false))
@@ -45,6 +51,17 @@ export default function Account() {
         } catch (err) {
             setAddressMessage('')
             setAddressError(err.message)
+        }
+    }
+
+    async function handleCancelTestDrive(id) {
+        setTestDriveError('')
+        try {
+            await api('PATCH', '/api/test-drives/' + id, { status: 'CANCELLED' })
+            const json = await api('GET', '/api/test-drives') // reload so the list shows the new status
+            setTestDrives(json.data)
+        } catch (err) {
+            setTestDriveError(err.message)
         }
     }
 
@@ -120,6 +137,40 @@ export default function Account() {
                     </tbody>
                 </table>
             )}
+
+            <h3>Test drives</h3>
+            {testDrives.length === 0 && <p>You have no test drives booked</p>}
+            {testDrives.length > 0 && (
+                <table border="1" cellPadding="4">
+                    <thead>
+                        <tr>
+                            <th>Vehicle</th>
+                            <th>Date and time</th>
+                            <th>Type</th>
+                            <th>Address</th>
+                            <th>Status</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {testDrives.map((testDrive) => (
+                            <tr key={testDrive.id}>
+                                <td><Link to={'/vehicles/' + testDrive.vehicleId}>{testDrive.vehicleName}</Link></td>
+                                <td>{formatDateTime(testDrive.scheduledAt)}</td>
+                                <td>{TEST_DRIVE_TYPES[testDrive.type]}</td>
+                                <td>{testDrive.address}</td>
+                                <td>{testDrive.status}</td>
+                                <td>
+                                    {testDrive.status === 'SCHEDULED' && (
+                                        <button onClick={() => handleCancelTestDrive(testDrive.id)}>Cancel</button>
+                                    )}
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            )}
+            <p>{testDriveError}</p>
         </section>
     )
 }
