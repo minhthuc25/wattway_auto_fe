@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, setToken } from '../api.js'
-import { useAuth } from '../auth.jsx'
+import { useAuth } from '../Auth.jsx'
 
 export default function Login() {
     const [username, setUsername] = useState('')

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { useAuth } from '../auth.jsx'
+import { useAuth } from '../Auth.jsx'
 import SalesReport from '../components/SalesReport.jsx'
 import UsageReport from '../components/UsageReport.jsx'
 

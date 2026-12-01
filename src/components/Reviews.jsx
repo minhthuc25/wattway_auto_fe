@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api.js'
-import { useAuth } from '../auth.jsx'
+import { useAuth } from '../Auth.jsx'
 
 function stars(rating) {
     return '★'.repeat(rating) + '☆'.repeat(5 - rating) // e.g. 4 -> ★★★★☆

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api.js'
-import { useAuth } from '../auth.jsx'
+import { useAuth } from '../Auth.jsx'
 import { formatDateTime } from '../format.js'
 
 const HOURS = [9, 10, 11, 12, 13, 14, 15, 16, 17] // test drives start on the hour, from 9 AM to 5 PM

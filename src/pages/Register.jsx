@@ -1,25 +1,49 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { api } from '../api.js'
+import { useAuth } from '../Auth.jsx'
 
 export default function Register() {
+    const { user, checkingLogin } = useAuth()
     const [username, setUsername] = useState('')
     const [password, setPassword] = useState('')
     const [firstName, setFirstName] = useState('')
     const [lastName, setLastName] = useState('')
     const [error, setError] = useState('')
-    const [message, setMessage] = useState('')
+    const [registered, setRegistered] = useState(false)
 
     async function handleSubmit(e) {
         e.preventDefault()
         setError('')
-        setMessage('')
         try {
             await api('POST', '/api/users', { username, password, firstName, lastName })
-            setMessage('Account created. You’re ready to find your next ride.')
+            setRegistered(true)
         } catch (err) {
             setError(err.message)
         }
+    }
+
+    if (checkingLogin) {
+        return <section className="page-wrap"><div className="state-card"><span className="loading-dot" /><p>Checking your account...</p></div></section>
+    }
+    if (user) {
+        return <Navigate to="/account" replace /> // already logged in, so redirect the user to their account
+    }
+    if (registered) {
+        return (
+            <section className="page-wrap login-success-page">
+                <div className="login-success-card">
+                    <span className="empty-cart-mark" aria-hidden="true">✓</span>
+                    <p className="eyebrow eyebrow-dark">Account created</p>
+                    <h1>Welcome to WattWay<span className="lime-period">.</span></h1>
+                    <p className="login-success-copy">Log in to get started.</p>
+                    <div className="login-success-actions">
+                        <Link className="button button-dark" to="/login">Log in <span aria-hidden="true">↗</span></Link>
+                        <Link className="text-link" to="/">Explore vehicles</Link>
+                    </div>
+                </div>
+            </section>
+        )
     }
 
     return (
@@ -45,7 +69,6 @@ export default function Register() {
                     <input id="register-password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
                     <button className="button button-dark" type="submit">Create account <span aria-hidden="true">↗</span></button>
                     {error && <p className="form-message is-error" role="alert">{error}</p>}
-                    {message && <p className="form-message is-success" role="status">{message}</p>}
                 </form>
                 <p className="account-switch">Already with us? <Link to="/login">Log in</Link></p>
             </div>

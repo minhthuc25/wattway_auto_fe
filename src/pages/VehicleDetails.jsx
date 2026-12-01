@@ -1,22 +1,12 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { api } from '../api.js'
-import { useAuth } from '../auth.jsx'
-import { getVehicleImage } from '../vehicleImage.js'
+import { useAuth } from '../Auth.jsx'
+import { formatPrice } from '../format.js'
 import Reviews from '../components/Reviews.jsx'
 import LoanCalculator from '../components/LoanCalculator.jsx'
 import SavingsCalculator from '../components/SavingsCalculator.jsx'
 import TestDriveForm from '../components/TestDriveForm.jsx'
-
-function formatPrice(price) {
-    if (price === undefined || price === null || price === '') {
-        return 'Price on request'
-    }
-    const value = Number(price)
-    return Number.isFinite(value)
-        ? new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 }).format(value)
-        : price
-}
 
 function formatNumber(value) {
     if (value === undefined || value === null || value === '') {
@@ -84,7 +74,7 @@ export default function VehicleDetails() {
             <Link className="back-link" to="/">← Back to vehicles</Link>
             <div className="detail-layout">
                 <div className="detail-image">
-                    <img src={getVehicleImage(vehicle)} alt={`${vehicle.year} ${vehicle.make} ${vehicle.model}`} />
+                    {vehicle.imageUrl && <img src={vehicle.imageUrl} alt={`${vehicle.year} ${vehicle.make} ${vehicle.model}`} />}
                     <span className="vehicle-tag">{vehicle.condition || 'Electric'}</span>
                     {!isAvailable(vehicle) && <span className="availability-tag">Out of stock</span>}
                 </div>
