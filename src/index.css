@@ -246,12 +246,11 @@ input:focus-visible {
   text-transform: uppercase;
 }
 
-.eyebrow-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--lime);
-  box-shadow: 0 0 14px rgba(215, 255, 50, 0.8);
+.eyebrow-bolt {
+  display: inline-flex;
+  color: var(--lime);
+  font-size: 15px;
+  filter: drop-shadow(0 0 6px rgba(215, 255, 50, 0.7));
 }
 
 .hero-content h1,
@@ -318,41 +317,11 @@ input:focus-visible {
   background: #2b3544;
 }
 
-.hero-proof {
-  display: flex;
-  margin-top: 28px;
-  align-items: center;
-  gap: 14px;
-  color: rgba(255, 255, 255, 0.65);
-  font-size: 11px;
-  line-height: 1.55;
-}
-
-.hero-proof strong {
-  color: white;
-  font-weight: 600;
-}
-
 .bolt-icon {
   width: 1em;
   height: 1em;
   fill: currentColor;
   vertical-align: -0.125em;
-}
-
-.proof-star {
-  color: var(--lime);
-  font-size: 27px;
-}
-
-.hero-image-credit {
-  position: absolute;
-  right: 32px;
-  bottom: 28px;
-  color: rgba(255, 255, 255, 0.65);
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
 }
 
 .intro-strip {
@@ -595,6 +564,19 @@ input:focus-visible {
   font-size: 10px;
   font-weight: 700;
   text-transform: capitalize;
+}
+
+.best-range-tag {
+  position: absolute;
+  z-index: 1;
+  top: 48px;
+  left: 14px;
+  padding: 7px 11px;
+  border-radius: 99px;
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 700;
 }
 
 .image-arrow {
@@ -1375,31 +1357,12 @@ input:focus-visible {
   background: var(--navy);
 }
 
-.account-image::after {
-  position: absolute;
-  inset: 40% 0 0;
-  background: linear-gradient(0deg, rgba(8, 14, 23, 0.65), transparent);
-  content: '';
-}
-
 .account-image img {
   object-position: 65% center;
 }
 
-.account-image span {
-  position: absolute;
-  z-index: 1;
-  right: 22px;
-  bottom: 23px;
-  left: 22px;
-  color: white;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-}
-
 .vehicle-card.is-unavailable .vehicle-card-image img {
-  filter: grayscale(0.55) brightness(0.82);
+  filter: grayscale(0.8);
 }
 
 .availability-tag {
@@ -1670,7 +1633,7 @@ input:focus-visible {
 .account-data-page td {
   padding: 12px 10px;
   border-bottom: 1px solid #eeede7;
-  vertical-align: top;
+  vertical-align: middle;
 }
 
 .account-data-page th {
@@ -1782,7 +1745,7 @@ input:focus-visible {
 .account-data-page td {
   padding: 12px 13px;
   border-bottom: 1px solid #eeede7;
-  vertical-align: top;
+  vertical-align: middle;
 }
 
 .report-table th,
@@ -2229,7 +2192,7 @@ input:focus-visible {
 
   .hero-content {
     width: 100%;
-    padding: 36px 25px 100px;
+    padding: 36px 25px 44px;
   }
 
   .eyebrow {
@@ -2254,19 +2217,6 @@ input:focus-visible {
     min-height: 50px;
     padding: 0 19px;
     font-size: 13px;
-  }
-
-  .hero-proof {
-    position: absolute;
-    bottom: 32px;
-    left: 25px;
-    margin: 0;
-  }
-
-  .hero-image-credit {
-    right: 18px;
-    bottom: 22px;
-    font-size: 7px;
   }
 
   .intro-strip {

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { api } from '../api.js'
 import { useAuth } from '../Auth.jsx'
-import { formatPrice } from '../format.js'
+import { formatPrice, formatBodyType } from '../format.js'
 import Reviews from '../components/Reviews.jsx'
 import LoanCalculator from '../components/LoanCalculator.jsx'
 import SavingsCalculator from '../components/SavingsCalculator.jsx'
@@ -77,7 +77,7 @@ export default function VehicleDetails() {
         ['Range', `${formatNumber(vehicle.rangeKm)} km`],
         ['Battery', vehicle.batteryKwh ? `${vehicle.batteryKwh} kWh` : '—'],
         ['Mileage', `${formatNumber(vehicle.mileageKm)} km`],
-        ['Body type', vehicle.bodyType],
+        ['Body type', formatBodyType(vehicle.bodyType)],
         ['Colour', vehicle.color || '—'],
         ['Accident history', vehicle.hasAccidents ? 'Reported' : 'No accidents reported'],
         ['Vehicle history', vehicle.historyReport || 'None on file'],
@@ -98,7 +98,7 @@ export default function VehicleDetails() {
                     {!isAvailable(vehicle) && <span className="availability-tag">Out of stock</span>}
                 </div>
                 <div className="detail-panel">
-                    <p className="eyebrow eyebrow-dark">{vehicle.year} · {vehicle.bodyType}</p>
+                    <p className="eyebrow eyebrow-dark">{vehicle.year} · {formatBodyType(vehicle.bodyType)}</p>
                     <h1>{vehicle.make} {vehicle.model}</h1>
                     {vehicle.trim && <p className="detail-trim">{vehicle.trim}</p>}
                     {vehicle.description && <p className="detail-description">{vehicle.description}</p>}

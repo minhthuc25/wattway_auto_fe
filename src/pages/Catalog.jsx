@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api.js'
 import { Link } from 'react-router-dom'
-import { formatPrice } from '../format.js'
+import { formatPrice, formatBodyType } from '../format.js'
 import BoltIcon from '../components/BoltIcon.jsx'
 
 const NO_FILTERS = { search: '', make: '', bodyType: '', condition: '', year: '', hasAccidents: '', available: '', sort: '' }
@@ -19,10 +19,25 @@ function isAvailable(vehicle) {
     return vehicle.available !== false && Number(vehicle.quantity) > 0
 }
 
+// the id of the in-stock vehicle that goes furthest on a charge
+function bestRangeId(vehicles) {
+    let best = null
+    for (const vehicle of vehicles) {
+        if (vehicle.available && (!best || vehicle.rangeKm > best.rangeKm)) {
+            best = vehicle
+        }
+    }
+    if (!best) {
+        return null
+    }
+    return best.id
+}
+
 export default function Catalog() {
     const [vehicles, setVehicles] = useState([])
     const [makes, setMakes] = useState([])
     const [inStock, setInStock] = useState(null)
+    const [bestRange, setBestRange] = useState(null)
     const [filters, setFilters] = useState(NO_FILTERS)
     const [loading, setLoading] = useState(true) // only for the first load; later the old results stay until new ones arrive
     const [error, setError] = useState('')
@@ -47,9 +62,10 @@ export default function Catalog() {
                 return
             }
             setVehicles(res.data)
-            // the make list and stock count come from the first, unfiltered load so they don't change while filtering
+            // the make list, stock count and best range come from the first, unfiltered load so they don't change while filtering
             setMakes((current) => (current.length > 0 ? current : [...new Set(res.data.map((v) => v.make))].sort()))
             setInStock((current) => current ?? res.data.filter((v) => v.available).length)
+            setBestRange((current) => current ?? bestRangeId(res.data))
         })
         .catch((err) => {
             if (!outdated) {
@@ -80,18 +96,13 @@ export default function Catalog() {
             <section className="hero-section">
                 <div className="hero-visual" aria-hidden="true" />
                 <div className="hero-content">
-                    <p className="eyebrow"><span className="eyebrow-dot" /> The electric road, reimagined</p>
+                    <p className="eyebrow"><span className="eyebrow-bolt" aria-hidden="true"><BoltIcon /></span> The electric road, reimagined</p>
                     <h1>Drive what’s next<span className="lime-period">.</span></h1>
                     <p className="hero-copy">Discover new and used electric vehicles, see what each one could save you, and find the one that moves you.</p>
                     <a className="button button-lime" href="#inventory">
                         Explore inventory <span aria-hidden="true">↗</span>
                     </a>
-                    <div className="hero-proof">
-                        <span className="proof-star" aria-hidden="true"><BoltIcon /></span>
-                        <span>Thoughtfully selected.<br /><strong>Ready for what’s ahead.</strong></span>
-                    </div>
                 </div>
-                <div className="hero-image-credit">THE FUTURE LOOKS GOOD ON YOU</div>
             </section>
 
             <section className="intro-strip" aria-label="What WattWay offers">
@@ -217,13 +228,14 @@ export default function Catalog() {
                                 <Link className={`vehicle-card-image vehicle-image-${index % 3}`} to={`/vehicles/${vehicle.id}`} aria-label={`View ${vehicle.year} ${vehicle.make} ${vehicle.model}`}>
                                     {vehicle.imageUrl && <img src={vehicle.imageUrl} alt="" loading="lazy" />}
                                     <span className="vehicle-tag">{vehicle.condition}</span>
+                                    {vehicle.id === bestRange && <span className="best-range-tag">Best range</span>}
                                     {!isAvailable(vehicle) && <span className="availability-tag">Out of stock</span>}
                                     <span className="image-arrow" aria-hidden="true">↗</span>
                                 </Link>
                                 <div className="vehicle-card-content">
                                     <div className="vehicle-card-title">
                                         <div>
-                                            <p className="vehicle-meta">{vehicle.year} · {vehicle.bodyType}</p>
+                                            <p className="vehicle-meta">{vehicle.year} · {formatBodyType(vehicle.bodyType)}</p>
                                             <h3><Link to={`/vehicles/${vehicle.id}`}>{vehicle.make} {vehicle.model}</Link></h3>
                                             {vehicle.trim && <p className="vehicle-trim">{vehicle.trim}</p>}
                                         </div>

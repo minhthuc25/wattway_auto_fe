@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api.js'
-import { formatPrice } from '../format.js'
+import { formatPrice, formatBodyType } from '../format.js'
 import BoltIcon from '../components/BoltIcon.jsx'
 
 export default function Cart() {
@@ -91,7 +91,7 @@ export default function Cart() {
                                 {item.vehicle.imageUrl && <img src={item.vehicle.imageUrl} alt="" />}
                             </Link>
                             <div className="cart-item-info">
-                                <p className="vehicle-meta">{item.vehicle.year} · {item.vehicle.bodyType}</p>
+                                <p className="vehicle-meta">{item.vehicle.year} · {formatBodyType(item.vehicle.bodyType)}</p>
                                 <h2><Link to={`/vehicles/${item.vehicleId}`}>{item.vehicle.make} {item.vehicle.model}</Link></h2>
                                 <p className="vehicle-trim">{item.vehicle.trim}</p>
                                 <div className="quantity-control" aria-label="Change quantity">
