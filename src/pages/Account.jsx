@@ -28,11 +28,11 @@ export default function Account() {
             setRole(userJson.data.role)
             const shipping = userJson.data.defaultShipping
             if (shipping) {
-                setStreet(shipping.street)
-                setCity(shipping.city)
-                setProvince(shipping.province)
-                setCountry(shipping.country)
-                setPostalCode(shipping.postalCode)
+                setStreet(shipping.street || '')
+                setCity(shipping.city || '')
+                setProvince(shipping.province || '')
+                setCountry(shipping.country || '')
+                setPostalCode(shipping.postalCode || '')
             }
             setOrders(ordersJson.data)
             setTestDrives(testDrivesJson.data)
@@ -66,111 +66,126 @@ export default function Account() {
     }
 
     if (loading) {
-        return <p>Loading...</p>
+        return <section className="page-wrap"><div className="state-card"><span className="loading-dot" /><p>Loading your account...</p></div></section>
     }
     if (error) {
-        return <p>{error}</p>
+        return <section className="page-wrap"><div className="state-card error-state" role="alert"><h2>We couldn’t load your account.</h2><p>{error}</p></div></section>
     }
 
     return (
-        <section>
-            <h2>Your account</h2>
-            <p>Name: {fullName}</p>
-            <p>Role: {role}</p>
+        <section className="page-wrap account-data-page">
+            <div className="page-heading">
+                <p className="eyebrow eyebrow-dark">Your WattWay</p>
+                <h1>Your account<span className="lime-period">.</span></h1>
+            </div>
+            <div className="account-profile">
+                <p className="eyebrow eyebrow-dark">Profile</p>
+                <p><span>Name</span><strong>{fullName}</strong></p>
+                <p><span>Role</span><strong>{role}</strong></p>
+            </div>
 
-            <h3>Default shipping address</h3>
-            <form onSubmit={handleSaveAddress}>
-                <p>
-                    <label>Street </label>
-                    <input value={street} onChange={(e) => setStreet(e.target.value)} />
-                </p>
-                <p>
-                    <label>City </label>
-                    <input value={city} onChange={(e) => setCity(e.target.value)} />
-                </p>
-                <p>
-                    <label>Province </label>
-                    <input value={province} onChange={(e) => setProvince(e.target.value)} />
-                </p>
-                <p>
-                    <label>Country </label>
-                    <input value={country} onChange={(e) => setCountry(e.target.value)} />
-                </p>
-                <p>
-                    <label>Postal code </label>
-                    <input value={postalCode} onChange={(e) => setPostalCode(e.target.value)} />
-                </p>
-                <button type="submit">Save address</button>
-                <p>{addressError}</p>
-                <p>{addressMessage}</p>
-            </form>
+            <div className="account-data-card">
+                <h2>Default shipping address</h2>
+                <form className="account-form account-address-form" onSubmit={handleSaveAddress}>
+                    <p>
+                        <label htmlFor="account-street">Street</label>
+                        <input id="account-street" autoComplete="street-address" value={street} onChange={(e) => setStreet(e.target.value)} />
+                    </p>
+                    <p>
+                        <label htmlFor="account-city">City</label>
+                        <input id="account-city" autoComplete="address-level2" value={city} onChange={(e) => setCity(e.target.value)} />
+                    </p>
+                    <p>
+                        <label htmlFor="account-province">Province</label>
+                        <input id="account-province" autoComplete="address-level1" value={province} onChange={(e) => setProvince(e.target.value)} />
+                    </p>
+                    <p>
+                        <label htmlFor="account-country">Country</label>
+                        <input id="account-country" autoComplete="country-name" value={country} onChange={(e) => setCountry(e.target.value)} />
+                    </p>
+                    <p>
+                        <label htmlFor="account-postal">Postal code</label>
+                        <input id="account-postal" autoComplete="postal-code" value={postalCode} onChange={(e) => setPostalCode(e.target.value)} />
+                    </p>
+                    <button type="submit">Save address</button>
+                    {addressError && <p className="form-message is-error" role="alert">{addressError}</p>}
+                    {addressMessage && <p className="form-message is-success" role="status">{addressMessage}</p>}
+                </form>
+            </div>
 
-            <h3>Order history</h3>
-            {orders.length === 0 && <p>You have no orders yet</p>}
-            {orders.length > 0 && (
-                <table border="1" cellPadding="4">
-                    <thead>
-                        <tr>
-                            <th>Order</th>
-                            <th>Date</th>
-                            <th>Status</th>
-                            <th>Vehicles</th>
-                            <th>Total</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {orders.map((order) => (
-                            <tr key={order.id}>
-                                <td>{order.id}</td>
-                                <td>{new Date(order.createdAt).toLocaleDateString('en-CA')}</td>
-                                <td>{order.status}</td>
-                                <td>
-                                    {order.items.map((item) => (
-                                        <div key={item.vehicleId}>
-                                            {item.quantity} x {item.vehicle.year} {item.vehicle.make} {item.vehicle.model} {item.vehicle.trim}
-                                        </div>
-                                    ))}
-                                </td>
-                                <td>{formatPrice(order.total)}</td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            )}
-
-            <h3>Test drives</h3>
-            {testDrives.length === 0 && <p>You have no test drives booked</p>}
-            {testDrives.length > 0 && (
-                <table border="1" cellPadding="4">
-                    <thead>
-                        <tr>
-                            <th>Vehicle</th>
-                            <th>Date and time</th>
-                            <th>Type</th>
-                            <th>Address</th>
-                            <th>Status</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {testDrives.map((testDrive) => (
-                            <tr key={testDrive.id}>
-                                <td><Link to={'/vehicles/' + testDrive.vehicleId}>{testDrive.vehicleName}</Link></td>
-                                <td>{formatDateTime(testDrive.scheduledAt)}</td>
-                                <td>{TEST_DRIVE_TYPES[testDrive.type]}</td>
-                                <td>{testDrive.address}</td>
-                                <td>{testDrive.status}</td>
-                                <td>
-                                    {testDrive.status === 'SCHEDULED' && (
-                                        <button onClick={() => handleCancelTestDrive(testDrive.id)}>Cancel</button>
-                                    )}
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            )}
-            <p>{testDriveError}</p>
+            <div className="account-data-card">
+                <h2>Order history</h2>
+                {orders.length === 0 && <p className="account-empty-state">You have no orders yet.</p>}
+                {orders.length > 0 && (
+                    <div className="account-table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Order</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Vehicles</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {orders.map((order) => (
+                                    <tr key={order.id}>
+                                        <td>{order.id}</td>
+                                        <td>{new Date(order.createdAt).toLocaleDateString('en-CA')}</td>
+                                        <td><span className="account-status">{order.status}</span></td>
+                                        <td>
+                                            {order.items.map((item) => (
+                                                <div key={item.vehicleId}>
+                                                    {item.quantity} × {item.vehicle.year} {item.vehicle.make} {item.vehicle.model} {item.vehicle.trim}
+                                                </div>
+                                            ))}
+                                        </td>
+                                        <td>{formatPrice(order.total)}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+            </div>
+            <div className="account-data-card">
+                <h2>Test drives</h2>
+                {testDrives.length === 0 && <p className="account-empty-state">You have no test drives booked.</p>}
+                {testDrives.length > 0 && (
+                    <div className="account-table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Vehicle</th>
+                                    <th>Date and time</th>
+                                    <th>Type</th>
+                                    <th>Address</th>
+                                    <th>Status</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {testDrives.map((testDrive) => (
+                                    <tr key={testDrive.id}>
+                                        <td><Link to={'/vehicles/' + testDrive.vehicleId}>{testDrive.vehicleName}</Link></td>
+                                        <td>{formatDateTime(testDrive.scheduledAt)}</td>
+                                        <td>{TEST_DRIVE_TYPES[testDrive.type]}</td>
+                                        <td>{testDrive.address}</td>
+                                        <td><span className="account-status">{testDrive.status}</span></td>
+                                        <td>
+                                            {testDrive.status === 'SCHEDULED' && (
+                                                <button className="table-action" onClick={() => handleCancelTestDrive(testDrive.id)}>Cancel</button>
+                                            )}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+                {testDriveError && <p className="form-message is-error" role="alert">{testDriveError}</p>}
+            </div>
         </section>
     )
 }

@@ -1,113 +1,58 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api.js'
-import { useAuth } from '../auth.jsx'
 
 export default function Register() {
     const [username, setUsername] = useState('')
     const [password, setPassword] = useState('')
     const [firstName, setFirstName] = useState('')
     const [lastName, setLastName] = useState('')
-    const [street, setStreet] = useState('')
-    const [city, setCity] = useState('')
-    const [province, setProvince] = useState('')
-    const [country, setCountry] = useState('')
-    const [postalCode, setPostalCode] = useState('')
     const [error, setError] = useState('')
     const [message, setMessage] = useState('')
-    const [registered, setRegistered] = useState(false)
-    const { user, checkingLogin } = useAuth()
 
     async function handleSubmit(e) {
         e.preventDefault()
         setError('')
         setMessage('')
-
-        const body = {username, password, firstName, lastName}
-        const address = [street, city, province, country, postalCode]
-        if (address.some((field) => field.trim())) { // the address is optional, but must be complete if given
-            if (!address.every((field) => field.trim())) {
-                setError('Fill in the whole address, or leave it empty')
-                return
-            }
-            body.defaultShipping = { street, city, province, country, postalCode }
-        }
-
-        setMessage('Creating account...')
         try {
-            await api('POST', '/api/users', body)
-            setRegistered(true)
+            await api('POST', '/api/users', { username, password, firstName, lastName })
+            setMessage('Account created. You’re ready to find your next ride.')
         } catch (err) {
-            setMessage('')
             setError(err.message)
         }
     }
 
-    if (checkingLogin) {
-        return <p>Loading...</p>
-    }
-    if (user) {
-        return (
-            <div>
-                <h2>Create an account</h2>
-                <p>You are logged in as {user.firstName}</p>
-            </div>
-        )
-    }
-    if (registered) {
-        return (
-            <div>
-                <h2>Registration complete</h2>
-                <p>Your account has been created</p>
-            </div>
-        )
-    }
-
     return (
-        <div>
-            <h2>Create an account</h2>
-            <form onSubmit={handleSubmit}>
-                <p>
-                    <label>Username </label>
-                    <input value={username} onChange={(e) => setUsername(e.target.value)} />
-                </p>
-                <p>
-                    <label>Password </label>
-                    <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
-                </p>
-                <p>
-                    <label>First name </label>
-                    <input value={firstName} onChange={(e) => setFirstName(e.target.value)} />
-                </p>
-                <p>
-                    <label>Last name </label>
-                    <input value={lastName} onChange={(e) => setLastName(e.target.value)} />
-                </p>
-                <h3>Shipping address (optional)</h3>
-                <p>
-                    <label>Street </label>
-                    <input value={street} onChange={(e) => setStreet(e.target.value)} />
-                </p>
-                <p>
-                    <label>City </label>
-                    <input value={city} onChange={(e) => setCity(e.target.value)} />
-                </p>
-                <p>
-                    <label>Province </label>
-                    <input value={province} onChange={(e) => setProvince(e.target.value)} />
-                </p>
-                <p>
-                    <label>Country </label>
-                    <input value={country} onChange={(e) => setCountry(e.target.value)} />
-                </p>
-                <p>
-                    <label>Postal code </label>
-                    <input value={postalCode} onChange={(e) => setPostalCode(e.target.value)} />
-                </p>
-                <button type="submit">Register</button>
-                <p>{error}</p>
-                <p>{message}</p>
-            </form>
-        </div>
+        <section className="account-page page-wrap">
+            <div className="account-card">
+                <p className="eyebrow eyebrow-dark">Start your next chapter</p>
+                <h1>Make room<br />for what’s next<span className="lime-period">.</span></h1>
+                <p className="account-intro">Create your WattWay account and keep your next electric ride close.</p>
+                <form className="account-form" onSubmit={handleSubmit}>
+                    <div className="form-row">
+                        <div>
+                            <label htmlFor="register-first-name">First name</label>
+                            <input id="register-first-name" autoComplete="given-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
+                        </div>
+                        <div>
+                            <label htmlFor="register-last-name">Last name</label>
+                            <input id="register-last-name" autoComplete="family-name" value={lastName} onChange={(e) => setLastName(e.target.value)} required />
+                        </div>
+                    </div>
+                    <label htmlFor="register-username">Username</label>
+                    <input id="register-username" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} required />
+                    <label htmlFor="register-password">Password</label>
+                    <input id="register-password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+                    <button className="button button-dark" type="submit">Create account <span aria-hidden="true">↗</span></button>
+                    {error && <p className="form-message is-error" role="alert">{error}</p>}
+                    {message && <p className="form-message is-success" role="status">{message}</p>}
+                </form>
+                <p className="account-switch">Already with us? <Link to="/login">Log in</Link></p>
+            </div>
+            <div className="account-image" aria-hidden="true">
+                <img src="/images/wattway-hero.png" alt="" />
+                <span>THE FUTURE LOOKS GOOD ON YOU</span>
+            </div>
+        </section>
     )
 }

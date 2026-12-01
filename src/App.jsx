@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react'
+import { Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom'
 import Catalog from './pages/Catalog.jsx'
-import { Routes, Route, Link, useNavigate } from 'react-router-dom'
 import Register from './pages/Register.jsx'
 import Login from './pages/Login.jsx'
 import { useAuth } from './auth.jsx'
@@ -11,55 +12,110 @@ import Account from './pages/Account.jsx'
 import Admin from './pages/Admin.jsx'
 import ChatBox from './components/ChatBox.jsx'
 
-export default function App() {
-  const { user, setUser, checkingLogin } = useAuth()
-  const navigate = useNavigate()
-    async function handleLogout() {
-      try {
-        await api('DELETE', '/api/sessions/current')
-      } catch {
-      }
-      setToken(null)
-      setUser(null)
-      navigate('/')
-    }
-  let accountLinks = null // empty while the saved login is being checked
-  if (user) {
-    let adminLink = null // only admins see the Admin page link
-    if (user.role === 'admin') {
-      adminLink = <>{' | '}<Link to="/admin">Admin</Link></>
-    }
-    accountLinks = (
-      <span>
-        Hello, {user.firstName}
-        {' | '}
-        <Link to="/account">Account</Link>
-        {adminLink}
-        {' | '}
-        <button onClick={handleLogout}>Log out</button>
-      </span>
-    )
-  } else if (!checkingLogin) {
-    accountLinks = (
-      <span>
-        <Link to="/register">Register</Link>
-        {' | '}
-        <Link to="/login">Log in</Link>
-      </span>
+function ProtectedPage({ children }) {
+  const { user, checkingLogin } = useAuth()
+
+  if (checkingLogin) {
+    return <section className="page-wrap"><div className="state-card"><span className="loading-dot" /><p>Checking your account...</p></div></section>
+  }
+  if (!user) {
+    return (
+      <section className="page-wrap">
+        <div className="state-card">
+          <h1>Sign in to continue.</h1>
+          <p>Your WattWay account keeps your cart, orders, and test drives together.</p>
+          <Link className="button button-dark" to="/login">Log in <span aria-hidden="true">↗</span></Link>
+        </div>
+      </section>
     )
   }
+  return children
+}
+
+function CartIcon() {
   return (
-    <div>
-      <header>
-        <h1>Wattway Auto</h1>
-        <nav>
-          <Link to="/">Vehicles</Link>
-          {' | '}
-          <Link to="/cart">Cart</Link>
-          {' | '}
-          {accountLinks}
-          <hr />
-        </nav>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 1.9-1.4L21 8H6" />
+      <circle cx="10" cy="20" r="1" />
+      <circle cx="18" cy="20" r="1" />
+    </svg>
+  )
+}
+
+export default function App() {
+  const { user, setUser } = useAuth()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  useEffect(() => {
+    if (!location.hash) {
+      return
+    }
+
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ behavior: 'smooth' })
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [location.hash, location.pathname])
+
+  async function handleLogout() {
+    try {
+      await api('DELETE', '/api/sessions/current')
+    } catch (err) {
+      console.error('Unable to end session', err)
+    }
+    setToken(null)
+    setUser(null)
+    setMenuOpen(false)
+    navigate('/')
+  }
+
+  function closeMenu() {
+    setMenuOpen(false)
+  }
+
+  return (
+    <div className="app-shell">
+      <header className="site-header">
+        <div className="header-inner">
+          <Link className="brand" to="/" onClick={closeMenu} aria-label="WattWay Auto home">
+            <span className="brand-mark">W</span>
+            <span className="brand-name">WATTWAY<br />AUTO</span>
+          </Link>
+          <nav className={`main-nav${menuOpen ? ' is-open' : ''}`} aria-label="Main navigation">
+            <Link to="/" onClick={closeMenu}>Explore</Link>
+            <Link to="/#inventory" onClick={closeMenu}>Our vehicles</Link>
+            {user ? (
+              <>
+                <Link to="/account" onClick={closeMenu}>My account</Link>
+                {user.role === 'admin' && <Link to="/admin" onClick={closeMenu}>Admin</Link>}
+                <button className="nav-text-button" onClick={handleLogout}>Log out</button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" onClick={closeMenu}>Log in</Link>
+                <Link className="nav-register" to="/register" onClick={closeMenu}>Get started</Link>
+              </>
+            )}
+          </nav>
+          <div className="header-actions">
+            {user && <span className="welcome-name">Hi, {user.firstName}</span>}
+            <Link className="icon-button cart-link" to="/cart" aria-label="View cart">
+              <CartIcon />
+            </Link>
+            <button
+              className="icon-button menu-toggle"
+              type="button"
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen(!menuOpen)}
+            >
+              <span />
+              <span />
+            </button>
+          </div>
+        </div>
       </header>
 
       <main>
@@ -68,15 +124,24 @@ export default function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/login" element={<Login />} />
           <Route path="/vehicles/:id" element={<VehicleDetails />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/checkout" element={<Checkout />} />
-          <Route path="/account" element={<Account />} />
+          <Route path="/cart" element={<ProtectedPage><Cart /></ProtectedPage>} />
+          <Route path="/checkout" element={<ProtectedPage><Checkout /></ProtectedPage>} />
+          <Route path="/account" element={<ProtectedPage><Account /></ProtectedPage>} />
           <Route path="/admin" element={<Admin />} />
-          <Route path="*" element={<p>Page not found. <Link to="/">Back to vehicles</Link></p>} />
+          <Route path="*" element={<section className="page-wrap"><div className="state-card"><h1>Page not found</h1><Link className="button button-dark" to="/">Back to vehicles</Link></div></section>} />
         </Routes>
       </main>
 
       <ChatBox />
+
+      <footer className="site-footer">
+        <Link className="brand footer-brand" to="/">
+          <span className="brand-mark">W</span>
+          <span className="brand-name">WATTWAY<br />AUTO</span>
+        </Link>
+        <p>A better way to find your next electric ride.</p>
+        <span className="footer-note">© {new Date().getFullYear()} WattWay Auto</span>
+      </footer>
     </div>
   )
 }

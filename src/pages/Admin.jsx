@@ -7,30 +7,41 @@ export default function Admin() {
     const { user, checkingLogin } = useAuth()
 
     if (checkingLogin) {
-        return <p>Loading...</p>
+        return <section className="page-wrap"><div className="state-card"><span className="loading-dot" /><p>Checking admin access...</p></div></section>
     }
     if (!user) {
         return (
-            <div>
-                <h2>Admin</h2>
-                <p>You must be logged in with an admin account to see this page</p>
-            </div>
+            <section className="page-wrap admin-page">
+                <div className="state-card">
+                    <p className="eyebrow eyebrow-dark">WattWay Auto</p>
+                    <h1>Admin access only<span className="lime-period">.</span></h1>
+                    <p>Log in with an administrator account to view store reports.</p>
+                    <Link className="button button-dark" to="/login">Log in <span aria-hidden="true">↗</span></Link>
+                </div>
+            </section>
         )
     }
     if (user.role !== 'admin') { // the server also blocks non-admins from the admin APIs
         return (
-            <div>
-                <h2>Admin</h2>
-                <p>Admin access required</p>
-            </div>
+            <section className="page-wrap admin-page">
+                <div className="state-card">
+                    <p className="eyebrow eyebrow-dark">WattWay Auto</p>
+                    <h1>Admin access only<span className="lime-period">.</span></h1>
+                    <p>Your account doesn’t have permission to view store reports.</p>
+                    <Link className="text-link" to="/">Back to vehicles</Link>
+                </div>
+            </section>
         )
     }
 
     return (
-        <div>
-            <h2>Admin</h2>
+        <section className="page-wrap admin-page">
+            <div className="page-heading">
+                <p className="eyebrow eyebrow-dark">Store overview</p>
+                <h1>Dashboard<span className="lime-period">.</span></h1>
+            </div>
             <SalesReport />
             <UsageReport />
-        </div>
+        </section>
     )
 }

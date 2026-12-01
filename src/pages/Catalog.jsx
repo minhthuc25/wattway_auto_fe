@@ -1,162 +1,175 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { api } from '../api.js'
-import { formatPrice } from '../format.js'
 import { Link } from 'react-router-dom'
+import { getVehicleImage } from '../vehicleImage.js'
 
-const NO_FILTERS = { search: '', make: '', bodyType: '', condition: '', year: '', hasAccidents: '', available: '', sort: '' }
+function formatPrice(price) {
+    if (price === undefined || price === null || price === '') {
+        return 'Price on request'
+    }
+    const value = Number(price)
+    return Number.isFinite(value)
+        ? new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 }).format(value)
+        : price
+}
+
+function formatNumber(value) {
+    if (value === undefined || value === null || value === '') {
+        return '—'
+    }
+    const number = Number(value)
+    return Number.isFinite(number) ? new Intl.NumberFormat('en-CA').format(number) : value
+}
+
+function isAvailable(vehicle) {
+    return vehicle.available !== false && Number(vehicle.quantity) > 0
+}
 
 export default function Catalog() {
     const [vehicles, setVehicles] = useState([])
-    const [makes, setMakes] = useState([])
-    const [filters, setFilters] = useState(NO_FILTERS)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
+    const [search, setSearch] = useState('')
+    const [activeType, setActiveType] = useState('All vehicles')
 
     useEffect(() => {
-        const params = new URLSearchParams()
-        for (const [name, value] of Object.entries(filters)) {
-            if (name !== 'sort' && value !== '') {
-                params.set(name, value)
-            }
-        }
-        if (filters.sort) {
-            const [sort, order] = filters.sort.split('-') // e.g. "price-desc"
-            params.set('sort', sort)
-            params.set('order', order)
-        }
+        api('GET', '/api/vehicles')
+            .then((res) => setVehicles(res.data))
+            .catch((err) => setError(err.message))
+            .finally(() => setLoading(false))
+    }, [])
 
-        let outdated = false // set when the filters change again before this response arrives
-        api('GET', '/api/vehicles?' + params)
-        .then((res) => {
-            if (outdated) {
-                return
-            }
-            setVehicles(res.data)
-            // the make list comes from the first, unfiltered load so it doesn't shrink while filtering
-            setMakes((current) => (current.length > 0 ? current : [...new Set(res.data.map((v) => v.make))].sort()))
+    const vehicleTypes = useMemo(() => (
+        ['All vehicles', ...new Set(vehicles.map((vehicle) => vehicle.bodyType).filter(Boolean))]
+    ), [vehicles])
+
+    const filteredVehicles = useMemo(() => {
+        const query = search.trim().toLowerCase()
+        return vehicles.filter((vehicle) => {
+            const name = `${vehicle.year} ${vehicle.make} ${vehicle.model} ${vehicle.trim}`.toLowerCase()
+            const matchesSearch = !query || name.includes(query)
+            const matchesType = activeType === 'All vehicles' || vehicle.bodyType === activeType
+            return matchesSearch && matchesType
         })
-        .catch((err) => {
-            if (!outdated) {
-                setError(err.message)
-            }
-        })
-        .finally(() => {
-            if (!outdated) {
-                setLoading(false)
-            }
-        })
-        return () => {
-            outdated = true
-        }
-    }, [filters])
-
-    function changeFilters(newFilters) {
-        setFilters(newFilters)
-        setLoading(true)
-        setError('')
-    }
-
-    function handleChange(e) {
-        changeFilters({ ...filters, [e.target.name]: e.target.value })
-    }
-
-    let results
-    if (loading) {
-        results = <p>Loading...</p>
-    } else if (error) {
-        results = <p>{error}</p>
-    } else if (vehicles.length === 0) {
-        results = <p>No vehicles match these filters</p>
-    } else {
-        results = (
-            <table border="1" cellPadding="4">
-                <thead>
-                    <tr>
-                        <th>Vehicle</th>
-                        <th>Condition</th>
-                        <th>Mileage (km)</th>
-                        <th>Price</th>
-                        <th>In stock</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {vehicles.map((v) => (
-                        <tr key={v.id}>
-                            <td><Link to={'/vehicles/' + v.id}>{v.year} {v.make} {v.model} {v.trim}</Link></td>
-                            <td>{v.condition}</td>
-                            <td>{v.mileageKm}</td>
-                            <td>{formatPrice(v.price)}</td>
-                            <td>{v.quantity}</td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-        )
-    }
+    }, [activeType, search, vehicles])
 
     return (
-        <section>
-            <h2>Vehicles</h2>
-            <p>
-                <label>Search </label>
-                <input name="search" value={filters.search} onChange={handleChange} />
-            </p>
-            <p>
-                <label>Make </label>
-                <select name="make" value={filters.make} onChange={handleChange}>
-                    <option value="">Any</option>
-                    {makes.map((make) => (
-                        <option key={make} value={make}>{make}</option>
-                    ))}
-                </select>
-                {' '}
-                <label>Body type </label>
-                <select name="bodyType" value={filters.bodyType} onChange={handleChange}>
-                    <option value="">Any</option>
-                    <option value="sedan">Sedan</option>
-                    <option value="suv">SUV</option>
-                    <option value="hatchback">Hatchback</option>
-                    <option value="truck">Truck</option>
-                </select>
-                {' '}
-                <label>Model year </label>
-                <input type="number" name="year" value={filters.year} onChange={handleChange} />
-            </p>
-            <p>
-                <label>Condition </label>
-                <select name="condition" value={filters.condition} onChange={handleChange}>
-                    <option value="">Any</option>
-                    <option value="new">New</option>
-                    <option value="used">Used</option>
-                </select>
-                {' '}
-                <label>Vehicle history </label>
-                <select name="hasAccidents" value={filters.hasAccidents} onChange={handleChange}>
-                    <option value="">Any</option>
-                    <option value="false">No reported accidents</option>
-                    <option value="true">Reported accidents</option>
-                </select>
-                {' '}
-                <label>Availability </label>
-                <select name="available" value={filters.available} onChange={handleChange}>
-                    <option value="">Any</option>
-                    <option value="true">In stock</option>
-                    <option value="false">Sold out</option>
-                </select>
-            </p>
-            <p>
-                <label>Sort by </label>
-                <select name="sort" value={filters.sort} onChange={handleChange}>
-                    <option value="">Default</option>
-                    <option value="price-asc">Price: low to high</option>
-                    <option value="price-desc">Price: high to low</option>
-                    <option value="mileageKm-asc">Mileage: low to high</option>
-                    <option value="mileageKm-desc">Mileage: high to low</option>
-                </select>
-                {' '}
-                <button onClick={() => changeFilters(NO_FILTERS)}>Clear filters</button>
-            </p>
-            {results}
-        </section>
+        <>
+            <section className="hero-section">
+                <div className="hero-visual" aria-hidden="true" />
+                <div className="hero-content">
+                    <p className="eyebrow"><span className="eyebrow-dot" /> The electric road, reimagined</p>
+                    <h1>Drive<br />what’s next<span className="lime-period">.</span></h1>
+                    <p className="hero-copy">Discover exceptional electric vehicles, compare what matters, and find the one that moves you.</p>
+                    <a className="button button-lime" href="#inventory">
+                        Explore inventory <span aria-hidden="true">↗</span>
+                    </a>
+                    <div className="hero-proof">
+                        <span className="proof-star" aria-hidden="true">✳</span>
+                        <span>Thoughtfully selected.<br /><strong>Ready for what’s ahead.</strong></span>
+                    </div>
+                </div>
+                <div className="hero-image-credit">THE FUTURE LOOKS GOOD ON YOU</div>
+            </section>
+
+            <section className="intro-strip" aria-label="WattWay benefits">
+                <p>GOOD FOR YOUR DRIVE.</p>
+                <span className="strip-divider" />
+                <p>BETTER FOR WHAT’S NEXT.</p>
+                <span className="strip-spark" aria-hidden="true">✳</span>
+            </section>
+
+            <section className="inventory-section" id="inventory">
+                <div className="section-heading">
+                    <div>
+                        <p className="eyebrow eyebrow-dark">Find your kind of electric</p>
+                        <h2>Meet your next <span>move.</span></h2>
+                    </div>
+                    <p className="section-description">A considered collection of electric vehicles, picked for the way you want to go.</p>
+                </div>
+
+                <div className="inventory-toolbar">
+                    <div className="filter-list" aria-label="Filter by vehicle type">
+                        {vehicleTypes.map((type) => (
+                            <button
+                                className={`filter-chip${activeType === type ? ' is-active' : ''}`}
+                                key={type}
+                                type="button"
+                                onClick={() => setActiveType(type)}
+                            >
+                                {type}
+                            </button>
+                        ))}
+                    </div>
+                    <label className="search-field">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
+                        <input
+                            type="search"
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
+                            placeholder="Search vehicles"
+                            aria-label="Search vehicles"
+                        />
+                    </label>
+                </div>
+
+                {loading && <div className="state-card"><span className="loading-dot" /><p>Finding your next ride...</p></div>}
+                {!loading && error && (
+                    <div className="state-card error-state" role="alert">
+                        <p className="eyebrow eyebrow-dark">We hit a bump</p>
+                        <h3>Vehicles aren’t available right now.</h3>
+                        <p>{error}</p>
+                    </div>
+                )}
+                {!loading && !error && filteredVehicles.length === 0 && (
+                    <div className="state-card">
+                        <h3>{vehicles.length ? 'No vehicles match that search.' : 'The garage is getting ready.'}</h3>
+                        <p>{vehicles.length ? 'Try another name or choose a different vehicle type.' : 'Check back soon for our latest electric vehicles.'}</p>
+                    </div>
+                )}
+
+                {!loading && !error && filteredVehicles.length > 0 && (
+                    <div className="vehicle-grid">
+                        {filteredVehicles.map((vehicle, index) => (
+                            <article className={`vehicle-card${isAvailable(vehicle) ? '' : ' is-unavailable'}`} key={vehicle.id}>
+                                <Link className={`vehicle-card-image vehicle-image-${index % 3}`} to={`/vehicles/${vehicle.id}`} aria-label={`View ${vehicle.year} ${vehicle.make} ${vehicle.model}`}>
+                                    <img src={getVehicleImage(vehicle)} alt="" loading="lazy" />
+                                    <span className="vehicle-tag">{vehicle.condition || 'Electric'}</span>
+                                    {!isAvailable(vehicle) && <span className="availability-tag">Out of stock</span>}
+                                    <span className="image-arrow" aria-hidden="true">↗</span>
+                                </Link>
+                                <div className="vehicle-card-content">
+                                    <div className="vehicle-card-title">
+                                        <div>
+                                            <p className="vehicle-meta">{vehicle.year} · {vehicle.bodyType || 'Electric vehicle'}</p>
+                                            <h3><Link to={`/vehicles/${vehicle.id}`}>{vehicle.make} {vehicle.model}</Link></h3>
+                                            {vehicle.trim && <p className="vehicle-trim">{vehicle.trim}</p>}
+                                        </div>
+                                        <p className="vehicle-price">{formatPrice(vehicle.price)}</p>
+                                    </div>
+                                    <div className="vehicle-specs">
+                                        <span>{formatNumber(vehicle.rangeKm)} <small>km range</small></span>
+                                        <span>{formatNumber(vehicle.mileageKm)} <small>km driven</small></span>
+                                        <span>{vehicle.color || 'Explore'}</span>
+                                    </div>
+                                </div>
+                            </article>
+                        ))}
+                    </div>
+                )}
+                {!loading && !error && vehicles.length > 0 && (
+                    <p className="inventory-count">Showing {filteredVehicles.length} of {vehicles.length} vehicles</p>
+                )}
+            </section>
+
+            <section className="closing-banner">
+                <span className="closing-spark" aria-hidden="true">✳</span>
+                <div>
+                    <p className="eyebrow">Your next chapter is electric</p>
+                    <h2>Ready when <em>you are.</em></h2>
+                </div>
+                <a className="button button-outline-light" href="#inventory">Find your vehicle <span aria-hidden="true">↗</span></a>
+            </section>
+        </>
     )
 }

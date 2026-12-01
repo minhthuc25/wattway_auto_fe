@@ -27,6 +27,7 @@ export default function SalesReport() {
     async function handleSubmit(e) {
         e.preventDefault()
         setError('')
+        setReport(null)
         try {
             setReport(await fetchSales(year))
         } catch (err) {
@@ -44,7 +45,8 @@ export default function SalesReport() {
         let yearQuantity = 0
         let yearRevenue = 0
         results = (
-            <table border="1" cellPadding="4">
+            <div className="report-table-wrap">
+            <table className="report-table">
                 <thead>
                     <tr>
                         <th>Month</th>
@@ -69,34 +71,41 @@ export default function SalesReport() {
                                     <td>{formatPrice(row.revenue)}</td>
                                 </tr>
                             )),
-                            <tr key={month + '-total'}>
+                            <tr className="report-total" key={month + '-total'}>
                                 <td colSpan="2"><strong>{monthName(report.year, month)} total</strong></td>
                                 <td><strong>{monthQuantity}</strong></td>
                                 <td><strong>{formatPrice(monthRevenue)}</strong></td>
                             </tr>,
                         ]
                     })}
-                    <tr>
+                    <tr className="report-total report-year-total">
                         <td colSpan="2"><strong>{report.year} total</strong></td>
                         <td><strong>{yearQuantity}</strong></td>
                         <td><strong>{formatPrice(yearRevenue)}</strong></td>
                     </tr>
                 </tbody>
             </table>
+            </div>
         )
     }
 
     return (
-        <section>
-            <h3>Sales report</h3>
-            <form onSubmit={handleSubmit}>
-                <label>Year </label>
-                <input type="number" min="2000" value={year} onChange={(e) => setYear(e.target.value)} />
-                {' '}
-                <button type="submit">Show</button>
-            </form>
-            <p>{error}</p>
-            {results}
+        <section className="report-panel">
+            <div className="report-heading">
+                <div>
+                    <p className="eyebrow eyebrow-dark">Revenue overview</p>
+                    <h3>Sales report</h3>
+                </div>
+                <form className="report-filter" onSubmit={handleSubmit}>
+                    <label htmlFor="sales-report-year">Year</label>
+                    <input id="sales-report-year" type="number" min="2000" value={year} onChange={(e) => setYear(e.target.value)} />
+                    <button className="button button-dark" type="submit">Show</button>
+                </form>
+            </div>
+            {error && <p className="form-message is-error" role="alert">{error}</p>}
+            {!report && !error && <p className="report-status"><span className="loading-dot" />Loading sales report...</p>}
+            {report && report.rows.length === 0 && <p className="report-status">No vehicles sold in {report.year}</p>}
+            {report && report.rows.length > 0 && results}
         </section>
     )
 }

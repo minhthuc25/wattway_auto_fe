@@ -34,14 +34,15 @@ export default function UsageReport() {
         return () => clearInterval(timer) // stop when the admin leaves the page
     }, [])
 
-    let results = <p>Loading...</p>
+    let     results = <p className="report-status"><span className="loading-dot" />Loading usage report...</p>
     if (error) {
-        results = <p>{error}</p>
+    results = <p className="form-message is-error" role="alert">{error}</p>
     } else if (rows && rows.length === 0) {
-        results = <p>No visits recorded yet</p>
+    results = <p className="report-status">No visits recorded yet</p>
     } else if (rows) {
         results = (
-            <table border="1" cellPadding="4">
+        <div className="report-table-wrap">
+        <table className="report-table">
                 <thead>
                     <tr>
                         <th>Vehicle</th>
@@ -65,16 +66,24 @@ export default function UsageReport() {
                     ))}
                 </tbody>
             </table>
+            </div>
         )
     }
 
     return (
-        <section>
-            <h3>Website usage report</h3>
-            {updatedAt && <p>Updated at {updatedAt.toLocaleTimeString()} (refreshes every {REFRESH_SECONDS} seconds)</p>}
+        <section className="report-panel">
+            <div className="report-heading">
+                <div>
+                    <p className="eyebrow eyebrow-dark">Live activity</p>
+                    <h3>Website usage</h3>
+                </div>
+                {updatedAt && <p className="report-updated"><span className="live-dot" />Updated {updatedAt.toLocaleTimeString()} · refreshes every {REFRESH_SECONDS}s</p>}
+            </div>
             {results}
-			<p>Visitors = Views with unique IPs</p>
-			<p>Conversion = Purchases / Visitors</p>
+            <div className="report-notes">
+                <p>Visitors = views from unique IPs</p>
+                <p>Conversion = purchases / visitors</p>
+            </div>
         </section>
     )
 }

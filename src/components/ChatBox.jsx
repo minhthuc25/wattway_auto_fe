@@ -57,24 +57,29 @@ export default function ChatBox() {
         return null
     }
     if (!open) {
-        return <button onClick={() => setOpen(true)}>Ask assistant</button>
+        return <button className="chat-launcher" type="button" onClick={() => setOpen(true)}>Ask assistant <span aria-hidden="true">✳</span></button>
     }
 
     return (
-        <section>
-            <h3>WattWay Assistant</h3>
-            {messages.map((message, index) => (
-                <p key={index} style={{ whiteSpace: 'pre-line' }}>
-                    <strong>{message.from === 'user' ? 'You' : 'WattWay Assistant'}:</strong>{' '}
-                    {message.from === 'user' ? message.text : withLinks(message.text)}
-                </p>
-            ))}
-            {waiting && <p><strong>WattWay Assistant:</strong> Thinking...</p>}
-            <form onSubmit={handleSubmit}>
-                <input value={input} maxLength={MAX_LENGTH} placeholder="Ask about our vehicles..." onChange={(e) => setInput(e.target.value)} />
-                <button type="submit" disabled={waiting}>Send</button>
+        <section className="chat-panel" aria-label="WattWay assistant">
+            <header className="chat-header">
+                <span className="chat-mark">W</span>
+                <div><h3>WattWay Assistant</h3><p>Here to help you find your next ride</p></div>
+                <button type="button" aria-label="Close assistant" onClick={() => setOpen(false)}>×</button>
+            </header>
+            <div className="chat-messages" aria-live="polite">
+                {messages.length === 0 && <p className="chat-welcome">Ask me about our vehicles, range, or finding the right fit.</p>}
+                {messages.map((message, index) => (
+                    <p className={`chat-message ${message.from}`} key={index}>
+                        {message.from === 'user' ? message.text : withLinks(message.text)}
+                    </p>
+                ))}
+                {waiting && <p className="chat-message bot">Thinking...</p>}
+            </div>
+            <form className="chat-form" onSubmit={handleSubmit}>
+                <input value={input} maxLength={MAX_LENGTH} placeholder="Ask about our vehicles..." aria-label="Message the assistant" onChange={(e) => setInput(e.target.value)} />
+                <button type="submit" disabled={waiting || !input.trim()} aria-label="Send message">↗</button>
             </form>
-            <button onClick={() => setOpen(false)}>Close</button>
         </section>
     )
 }

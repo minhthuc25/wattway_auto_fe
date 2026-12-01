@@ -15,7 +15,7 @@ export default function Login() {
         setError('')
         setMessage('Logging in...')
         try {
-            const result = await api('POST', '/api/sessions', {username, password})
+            const result = await api('POST', '/api/sessions', { username, password })
             setToken(result.data.token)
             setUser(result.data.user) // the page then switches to the logged-in view below
         } catch (err) {
@@ -25,33 +25,46 @@ export default function Login() {
     }
 
     if (checkingLogin) {
-        return <p>Loading...</p>
+        return <section className="page-wrap"><div className="state-card"><span className="loading-dot" /><p>Checking your account...</p></div></section>
     }
     if (user) {
         return (
-            <div>
-                <h2>Log in</h2>
-                <p>You are logged in as {user.firstName}</p>
-            </div>
+            <section className="page-wrap login-success-page">
+                <div className="login-success-card">
+                    <span className="empty-cart-mark" aria-hidden="true">✓</span>
+                    <p className="eyebrow eyebrow-dark">You’re all set</p>
+                    <h1>You’re logged in<span className="lime-period">.</span></h1>
+                    <p className="login-success-copy">Welcome back, <strong>{user.firstName}</strong>. Your next electric ride is waiting.</p>
+                    <div className="login-success-actions">
+                        <Link className="button button-dark" to="/account">Go to my account <span aria-hidden="true">↗</span></Link>
+                        <Link className="text-link" to="/">Explore vehicles</Link>
+                    </div>
+                </div>
+            </section>
         )
     }
 
     return (
-        <div>
-            <h2>Log in</h2>
-            <form onSubmit={handleSubmit}>
-                <p>
-                    <label>Username </label>
-                    <input value={username} onChange={(e) => setUsername(e.target.value)} />
-                </p>
-                <p>
-                    <label>Password </label>
-                    <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
-                </p>
-                <button type="submit">Log in</button>
-                <p>{error}</p>
-                <p>{message}</p>
-            </form>
-        </div>
+        <section className="account-page page-wrap">
+            <div className="account-card">
+                <p className="eyebrow eyebrow-dark">Welcome back</p>
+                <h1>Good to see<br />you again<span className="lime-period">.</span></h1>
+                <p className="account-intro">Sign in to pick up where your next journey begins.</p>
+                <form className="account-form" onSubmit={handleSubmit}>
+                    <label htmlFor="login-username">Username</label>
+                    <input id="login-username" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} required />
+                    <label htmlFor="login-password">Password</label>
+                    <input id="login-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+                    <button className="button button-dark" type="submit">Log in <span aria-hidden="true">↗</span></button>
+                    {error && <p className="form-message is-error" role="alert">{error}</p>}
+                    {message && <p className="form-message is-success" role="status">{message}</p>}
+                </form>
+                <p className="account-switch">New to WattWay? <Link to="/register">Create an account</Link></p>
+            </div>
+            <div className="account-image" aria-hidden="true">
+                <img src="/images/wattway-hero.png" alt="" />
+                <span>THE FUTURE LOOKS GOOD ON YOU</span>
+            </div>
+        </section>
     )
 }

@@ -26,11 +26,11 @@ export default function Checkout() {
             setCart(cartJson.data)
             const shipping = userJson.data.defaultShipping
             if (shipping) {
-                setStreet(shipping.street)
-                setCity(shipping.city)
-                setProvince(shipping.province)
-                setCountry(shipping.country)
-                setPostalCode(shipping.postalCode)
+                setStreet(shipping.street || '')
+                setCity(shipping.city || '')
+                setProvince(shipping.province || '')
+                setCountry(shipping.country || '')
+                setPostalCode(shipping.postalCode || '')
             }
         })
         .catch((err) => setError(err.message))
@@ -61,83 +61,109 @@ export default function Checkout() {
     }
 
     if (loading) {
-        return <p>Loading...</p>
+        return <section className="page-wrap"><div className="state-card"><span className="loading-dot" /><p>Getting checkout ready...</p></div></section>
     }
     if (error) {
-        return <p>{error}</p>
+        return <section className="page-wrap"><div className="state-card error-state" role="alert"><h2>Checkout isn’t available right now.</h2><p>{error}</p><Link className="text-link" to="/cart">Back to cart</Link></div></section>
     }
     if (order) {
         return (
-            <section>
-                <h2>Checkout</h2>
-                <p>{message}</p>
-                <p>Order number: {order.id}</p>
-                <p>Total: {formatPrice(order.total)}</p>
-                <Link to="/account">View your orders</Link>
-                {' | '}
-                <Link to="/">Back to vehicles</Link>
+            <section className="page-wrap checkout-page">
+                <div className="order-success state-card">
+                    <span className="empty-cart-mark" aria-hidden="true">✓</span>
+                    <p className="eyebrow eyebrow-dark">Order confirmed</p>
+                    <h1>Your next chapter starts here.</h1>
+                    <p>{message}</p>
+                    <p>Order number: <strong>{order.id}</strong></p>
+                    <p>Total: <strong>{formatPrice(order.total)}</strong></p>
+                    <div className="checkout-success-links">
+                        <Link className="button button-dark" to="/account">View your orders</Link>
+                        <Link className="text-link" to="/">Back to vehicles</Link>
+                    </div>
+                </div>
             </section>
         )
     }
     if (cart.items.length === 0) {
         return (
-            <section>
-                <h2>Checkout</h2>
-                <p>Your cart is empty</p>
+            <section className="page-wrap checkout-page">
+                <div className="state-card">
+                    <h2>Your cart is empty.</h2>
+                    <p>Add a vehicle before heading to checkout.</p>
+                    <Link className="button button-dark" to="/">Explore vehicles</Link>
+                </div>
             </section>
         )
     }
 
     return (
-        <section>
-            <h2>Checkout</h2>
-            <ul>
-                {cart.items.map((item) => (
-                    <li key={item.vehicleId}>
-                        {item.quantity} x {item.vehicle.year} {item.vehicle.make} {item.vehicle.model} {item.vehicle.trim}: {formatPrice(item.lineTotal)}
-                    </li>
-                ))}
-            </ul>
-            <p>Total: {formatPrice(cart.total)}</p>
-            <form onSubmit={handleSubmit}>
-                <h3>Shipping address</h3>
-                <p>
-                    <label>Street </label>
-                    <input value={street} onChange={(e) => setStreet(e.target.value)} />
-                </p>
-                <p>
-                    <label>City </label>
-                    <input value={city} onChange={(e) => setCity(e.target.value)} />
-                </p>
-                <p>
-                    <label>Province </label>
-                    <input value={province} onChange={(e) => setProvince(e.target.value)} />
-                </p>
-                <p>
-                    <label>Country </label>
-                    <input value={country} onChange={(e) => setCountry(e.target.value)} />
-                </p>
-                <p>
-                    <label>Postal code </label>
-                    <input value={postalCode} onChange={(e) => setPostalCode(e.target.value)} />
-                </p>
-                <h3>Card details</h3>
-                <p>
-                    <label>Card number </label>
-                    <input autoComplete="off" value={cardNumber} onChange={(e) => setCardNumber(e.target.value)} />
-                </p>
-                <p>
-                    <label>Expiry (MM/YY) </label>
-                    <input autoComplete="off" value={expiry} onChange={(e) => setExpiry(e.target.value)} />
-                </p>
-                <p>
-                    <label>CVV </label>
-                    <input autoComplete="off" value={cvv} onChange={(e) => setCvv(e.target.value)} />
-                </p>
-                <button type="submit" disabled={submitting}>Confirm order</button>
-                {submitting && <p>Placing order...</p>}
-                <p>{orderError}</p>
-            </form>
+        <section className="page-wrap checkout-page">
+            <div className="page-heading">
+                <p className="eyebrow eyebrow-dark">Almost on your way</p>
+                <h1>Checkout<span className="lime-period">.</span></h1>
+            </div>
+            <div className="checkout-layout">
+                <form className="checkout-form" onSubmit={handleSubmit}>
+                    <section className="checkout-form-section">
+                        <p className="eyebrow eyebrow-dark">01 · Delivery</p>
+                        <div className="form-row">
+                            <div>
+                                <label htmlFor="checkout-street">Street address</label>
+                                <input id="checkout-street" autoComplete="street-address" value={street} onChange={(e) => setStreet(e.target.value)} required />
+                            </div>
+                            <div>
+                                <label htmlFor="checkout-city">City</label>
+                                <input id="checkout-city" autoComplete="address-level2" value={city} onChange={(e) => setCity(e.target.value)} required />
+                            </div>
+                            <div>
+                                <label htmlFor="checkout-province">Province</label>
+                                <input id="checkout-province" autoComplete="address-level1" value={province} onChange={(e) => setProvince(e.target.value)} required />
+                            </div>
+                            <div>
+                                <label htmlFor="checkout-country">Country</label>
+                                <input id="checkout-country" autoComplete="country-name" value={country} onChange={(e) => setCountry(e.target.value)} required />
+                            </div>
+                            <div>
+                                <label htmlFor="checkout-postal">Postal code</label>
+                                <input id="checkout-postal" autoComplete="postal-code" value={postalCode} onChange={(e) => setPostalCode(e.target.value)} required />
+                            </div>
+                        </div>
+                    </section>
+                    <section className="checkout-form-section">
+                        <p className="eyebrow eyebrow-dark">02 · Payment</p>
+                        <div className="form-row">
+                            <div className="form-field-wide">
+                                <label htmlFor="checkout-card-number">Card number</label>
+                                <input id="checkout-card-number" inputMode="numeric" autoComplete="off" value={cardNumber} onChange={(e) => setCardNumber(e.target.value)} required />
+                            </div>
+                            <div>
+                                <label htmlFor="checkout-expiry">Expiry (MM/YY)</label>
+                                <input id="checkout-expiry" autoComplete="off" placeholder="MM/YY" value={expiry} onChange={(e) => setExpiry(e.target.value)} required />
+                            </div>
+                            <div>
+                                <label htmlFor="checkout-cvv">CVV</label>
+                                <input id="checkout-cvv" inputMode="numeric" autoComplete="off" value={cvv} onChange={(e) => setCvv(e.target.value)} required />
+                            </div>
+                        </div>
+                    </section>
+                    {orderError && <p className="form-message is-error" role="alert">{orderError}</p>}
+                    <button className="button button-dark checkout-submit" type="submit" disabled={submitting}>
+                        {submitting ? 'Placing order...' : 'Confirm order'} <span aria-hidden="true">↗</span>
+                    </button>
+                </form>
+                <aside className="order-summary checkout-summary">
+                    <p className="eyebrow eyebrow-dark">Your order</p>
+                    {cart.items.map((item) => (
+                        <div className="checkout-item" key={item.vehicleId}>
+                            <span>{item.quantity} × {item.vehicle.year} {item.vehicle.make} {item.vehicle.model}</span>
+                            <strong>{formatPrice(item.lineTotal)}</strong>
+                        </div>
+                    ))}
+                    <div className="summary-row summary-total"><span>Total</span><strong>{formatPrice(cart.total)}</strong></div>
+                    <p className="summary-note">Taxes and any applicable fees are calculated separately.</p>
+                    <Link className="summary-link" to="/cart">Edit cart</Link>
+                </aside>
+            </div>
         </section>
     )
 }
