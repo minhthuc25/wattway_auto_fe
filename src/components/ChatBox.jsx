@@ -6,7 +6,7 @@ import BoltIcon from './BoltIcon.jsx'
 const MAX_LENGTH = 300 // same limit as the API
 const HIDDEN_ON = ['/checkout', '/admin'] // hide the chatbot on these pages (checkout for security, admin is not necessary)
 // a link the assistant writes as [Vehicle Name](/vehicles/id)
-const LINK = /\[([^\]]+)\]\((\/(?:vehicles\/\d+|cart|checkout|account|login|register)?)\)/g
+const LINK = /\[([^\]]+)\]\((\/(?:vehicles\/\d+|cart|checkout|account|login|register|match)?)\)/g
 
 // turns the links in a reply into router links, e.g. "[Nissan Leaf](/vehicles/4)" shows "Nissan Leaf" as a link
 function withLinks(text) {
