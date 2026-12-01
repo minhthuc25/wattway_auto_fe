@@ -93,7 +93,6 @@ export default function SalesReport() {
         <section className="report-panel">
             <div className="report-heading">
                 <div>
-                    <p className="eyebrow eyebrow-dark">Revenue overview</p>
                     <h3>Sales report</h3>
                 </div>
                 <form className="report-filter" onSubmit={handleSubmit}>

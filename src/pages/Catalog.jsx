@@ -22,6 +22,7 @@ function isAvailable(vehicle) {
 export default function Catalog() {
     const [vehicles, setVehicles] = useState([])
     const [makes, setMakes] = useState([])
+    const [inStock, setInStock] = useState(null)
     const [filters, setFilters] = useState(NO_FILTERS)
     const [loading, setLoading] = useState(true) // only for the first load; later the old results stay until new ones arrive
     const [error, setError] = useState('')
@@ -46,8 +47,9 @@ export default function Catalog() {
                 return
             }
             setVehicles(res.data)
-            // the make list comes from the first, unfiltered load so it doesn't shrink while filtering
+            // the make list and stock count come from the first, unfiltered load so they don't change while filtering
             setMakes((current) => (current.length > 0 ? current : [...new Set(res.data.map((v) => v.make))].sort()))
+            setInStock((current) => current ?? res.data.filter((v) => v.available).length)
         })
         .catch((err) => {
             if (!outdated) {
@@ -79,8 +81,8 @@ export default function Catalog() {
                 <div className="hero-visual" aria-hidden="true" />
                 <div className="hero-content">
                     <p className="eyebrow"><span className="eyebrow-dot" /> The electric road, reimagined</p>
-                    <h1>Drive<br />what’s next<span className="lime-period">.</span></h1>
-                    <p className="hero-copy">Discover exceptional electric vehicles, compare what matters, and find the one that moves you.</p>
+                    <h1>Drive what’s next<span className="lime-period">.</span></h1>
+                    <p className="hero-copy">Discover new and used electric vehicles, see what each one could save you, and find the one that moves you.</p>
                     <a className="button button-lime" href="#inventory">
                         Explore inventory <span aria-hidden="true">↗</span>
                     </a>
@@ -92,18 +94,26 @@ export default function Catalog() {
                 <div className="hero-image-credit">THE FUTURE LOOKS GOOD ON YOU</div>
             </section>
 
-            <section className="intro-strip" aria-label="WattWay benefits">
-                <p>GOOD FOR YOUR DRIVE.</p>
+            <section className="intro-strip" aria-label="What WattWay offers">
+                {inStock !== null && (
+                    <>
+                        <p>{inStock} vehicles in stock</p>
+                        <span className="strip-divider" />
+                    </>
+                )}
+                <p>New and used</p>
                 <span className="strip-divider" />
-                <p>BETTER FOR WHAT’S NEXT.</p>
-                <span className="strip-spark" aria-hidden="true"><BoltIcon /></span>
+                <p>Home or virtual test drives</p>
+                <span className="strip-divider" />
+                <p>Loan and savings calculators</p>
+                <span className="strip-divider" />
+                <p>Ask our AI assistant</p>
             </section>
 
             <section className="inventory-section" id="inventory">
                 <div className="section-heading">
                     <div>
-                        <p className="eyebrow eyebrow-dark">Find your kind of electric</p>
-                        <h2>Meet your next <span>move.</span></h2>
+                        <h2>Our <span>vehicles.</span></h2>
                     </div>
                     <p className="section-description">A considered collection of electric vehicles, picked for the way you want to go.</p>
                 </div>
@@ -206,14 +216,14 @@ export default function Catalog() {
                             <article className={`vehicle-card${isAvailable(vehicle) ? '' : ' is-unavailable'}`} key={vehicle.id}>
                                 <Link className={`vehicle-card-image vehicle-image-${index % 3}`} to={`/vehicles/${vehicle.id}`} aria-label={`View ${vehicle.year} ${vehicle.make} ${vehicle.model}`}>
                                     {vehicle.imageUrl && <img src={vehicle.imageUrl} alt="" loading="lazy" />}
-                                    <span className="vehicle-tag">{vehicle.condition || 'Electric'}</span>
+                                    <span className="vehicle-tag">{vehicle.condition}</span>
                                     {!isAvailable(vehicle) && <span className="availability-tag">Out of stock</span>}
                                     <span className="image-arrow" aria-hidden="true">↗</span>
                                 </Link>
                                 <div className="vehicle-card-content">
                                     <div className="vehicle-card-title">
                                         <div>
-                                            <p className="vehicle-meta">{vehicle.year} · {vehicle.bodyType || 'Electric vehicle'}</p>
+                                            <p className="vehicle-meta">{vehicle.year} · {vehicle.bodyType}</p>
                                             <h3><Link to={`/vehicles/${vehicle.id}`}>{vehicle.make} {vehicle.model}</Link></h3>
                                             {vehicle.trim && <p className="vehicle-trim">{vehicle.trim}</p>}
                                         </div>
@@ -222,7 +232,7 @@ export default function Catalog() {
                                     <div className="vehicle-specs">
                                         <span>{formatNumber(vehicle.rangeKm)} <small>km range</small></span>
                                         <span>{formatNumber(vehicle.mileageKm)} <small>km driven</small></span>
-                                        <span>{vehicle.color || 'Explore'}</span>
+                                        {vehicle.color && <span>{vehicle.color}</span>}
                                     </div>
                                 </div>
                             </article>

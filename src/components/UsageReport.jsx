@@ -74,7 +74,6 @@ export default function UsageReport() {
         <section className="report-panel">
             <div className="report-heading">
                 <div>
-                    <p className="eyebrow eyebrow-dark">Live activity</p>
                     <h3>Website usage</h3>
                 </div>
                 {updatedAt && <p className="report-updated"><span className="live-dot" />Updated {updatedAt.toLocaleTimeString()} · refreshes every {REFRESH_SECONDS}s</p>}

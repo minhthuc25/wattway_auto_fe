@@ -64,21 +64,19 @@ export default function Checkout() {
         return <section className="page-wrap"><div className="state-card"><span className="loading-dot" /><p>Getting checkout ready...</p></div></section>
     }
     if (error) {
-        return <section className="page-wrap"><div className="state-card error-state" role="alert"><h2>Checkout isn’t available right now.</h2><p>{error}</p><Link className="text-link" to="/cart">Back to cart</Link></div></section>
+        return <section className="page-wrap"><div className="state-card error-state" role="alert"><p className="eyebrow eyebrow-dark">We hit a bump</p><h2>Checkout isn’t available right now.</h2><p>{error}</p><Link className="text-link" to="/cart">Back to cart</Link></div></section>
     }
     if (order) {
         return (
             <section className="page-wrap checkout-page">
                 <div className="order-success state-card">
                     <span className="empty-cart-mark" aria-hidden="true">✓</span>
-                    <p className="eyebrow eyebrow-dark">Order confirmed</p>
-                    <h1>Your next chapter starts here.</h1>
-                    <p>{message}</p>
+                    <h1>{message}<span className="lime-period">.</span></h1>
                     <p>Order number: <strong>{order.id}</strong></p>
                     <p>Total: <strong>{formatPrice(order.total)}</strong></p>
                     <div className="checkout-success-links">
                         <Link className="button button-dark" to="/account">View your orders</Link>
-                        <Link className="text-link" to="/">Back to vehicles</Link>
+                        <Link className="text-link" to="/#inventory">Back to vehicles</Link>
                     </div>
                 </div>
             </section>
@@ -90,7 +88,7 @@ export default function Checkout() {
                 <div className="state-card">
                     <h2>Your cart is empty.</h2>
                     <p>Add a vehicle before heading to checkout.</p>
-                    <Link className="button button-dark" to="/">Explore vehicles</Link>
+                    <Link className="button button-dark" to="/#inventory">Explore vehicles</Link>
                 </div>
             </section>
         )
@@ -99,7 +97,6 @@ export default function Checkout() {
     return (
         <section className="page-wrap checkout-page">
             <div className="page-heading">
-                <p className="eyebrow eyebrow-dark">Almost on your way</p>
                 <h1>Checkout<span className="lime-period">.</span></h1>
             </div>
             <div className="checkout-layout">
@@ -160,7 +157,6 @@ export default function Checkout() {
                         </div>
                     ))}
                     <div className="summary-row summary-total"><span>Total</span><strong>{formatPrice(cart.total)}</strong></div>
-                    <p className="summary-note">Taxes and any applicable fees are calculated separately.</p>
                     <Link className="summary-link" to="/cart">Edit cart</Link>
                 </aside>
             </div>

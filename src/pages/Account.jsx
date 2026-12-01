@@ -69,13 +69,12 @@ export default function Account() {
         return <section className="page-wrap"><div className="state-card"><span className="loading-dot" /><p>Loading your account...</p></div></section>
     }
     if (error) {
-        return <section className="page-wrap"><div className="state-card error-state" role="alert"><h2>We couldn’t load your account.</h2><p>{error}</p></div></section>
+        return <section className="page-wrap"><div className="state-card error-state" role="alert"><p className="eyebrow eyebrow-dark">We hit a bump</p><h2>We couldn’t load your account.</h2><p>{error}</p></div></section>
     }
 
     return (
         <section className="page-wrap account-data-page">
             <div className="page-heading">
-                <p className="eyebrow eyebrow-dark">Your WattWay</p>
                 <h1>Your account<span className="lime-period">.</span></h1>
             </div>
             <div className="account-profile">

@@ -26,7 +26,6 @@
 html {
   min-width: 320px;
   scroll-behavior: smooth;
-  scroll-padding-top: 92px;
 }
 
 body {
@@ -200,7 +199,7 @@ input:focus-visible {
 .hero-section {
   position: relative;
   display: flex;
-  min-height: min(680px, calc(100svh - 88px));
+  min-height: min(420px, calc(100svh - 88px));
   margin: 24px auto 0;
   width: min(1440px, calc(100% - 48px));
   overflow: hidden;
@@ -230,8 +229,8 @@ input:focus-visible {
 }
 
 .hero-content {
-  width: min(610px, 58%);
-  padding: 84px 0 88px clamp(42px, 8.1vw, 116px);
+  width: min(720px, 62%);
+  padding: 52px 0 56px clamp(42px, 8.1vw, 116px);
 }
 
 .eyebrow {
@@ -266,13 +265,17 @@ input:focus-visible {
   line-height: 0.91;
 }
 
+.hero-content h1 {
+  font-size: clamp(46px, 4.7vw, 72px);
+}
+
 .lime-period {
   color: var(--lime);
 }
 
 .hero-copy {
-  max-width: 395px;
-  margin: 26px 0 30px;
+  max-width: 440px;
+  margin: 20px 0 24px;
   color: rgba(255, 255, 255, 0.78);
   font-size: 17px;
   line-height: 1.7;
@@ -317,7 +320,7 @@ input:focus-visible {
 
 .hero-proof {
   display: flex;
-  margin-top: 58px;
+  margin-top: 28px;
   align-items: center;
   gap: 14px;
   color: rgba(255, 255, 255, 0.65);
@@ -368,6 +371,7 @@ input:focus-visible {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.17em;
+  text-transform: uppercase;
 }
 
 .strip-divider {
@@ -376,16 +380,10 @@ input:focus-visible {
   background: #c9c8c0;
 }
 
-.strip-spark {
-  color: #809100;
-  font-size: 18px;
-}
-
 .inventory-section {
   width: min(1240px, calc(100% - 96px));
   margin: 0 auto;
-  padding: 106px 0 110px;
-  scroll-margin-top: 30px;
+  padding: 64px 0 110px;
 }
 
 .section-heading {
@@ -701,17 +699,28 @@ input:focus-visible {
   text-align: center;
 }
 
+.state-card h1,
 .state-card h2,
 .state-card h3,
 .state-card p {
   margin: 0;
 }
 
+.state-card h1,
 .state-card h2,
 .state-card h3 {
   font-family: 'Manrope', sans-serif;
   font-size: 23px;
   letter-spacing: -0.04em;
+}
+
+.state-card h1 {
+  font-size: 34px;
+}
+
+.state-card .button,
+.state-card .text-link {
+  margin: 22px 0 0;
 }
 
 .state-card p:not(.eyebrow) {
@@ -850,15 +859,55 @@ input:focus-visible {
 
 .detail-image {
   position: relative;
-  height: min(610px, 54vw);
-  min-height: 390px;
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: 16px;
   background: #26374e;
 }
 
 .detail-image img {
-  object-position: 65% center;
+  object-fit: contain;
+}
+
+.detail-image-button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.image-viewer {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  padding: 24px;
+  place-items: center;
+  background: rgba(10, 17, 29, 0.88);
+  cursor: zoom-out;
+}
+
+.image-viewer img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 12px;
+}
+
+.image-viewer button {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  background: transparent;
+  color: white;
+  cursor: pointer;
+  font-size: 22px;
 }
 
 .detail-panel {
@@ -1113,16 +1162,25 @@ input:focus-visible {
   font-size: 18px;
 }
 
-.summary-note {
-  margin: 0 0 18px;
-  color: #858a84;
-  font-size: 11px;
-  line-height: 1.6;
-}
-
 .summary-button {
   width: 100%;
+  margin-top: 18px;
   justify-content: space-between;
+}
+
+.summary-link {
+  display: block;
+  margin-top: 14px;
+  color: #5d6758;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.summary-link:hover {
+  color: var(--ink);
 }
 
 .empty-cart {
@@ -1374,8 +1432,7 @@ input:focus-visible {
 
 .detail-extras > section,
 .account-data-card,
-.account-profile,
-.admin-page > div {
+.account-profile {
   min-width: 0;
   padding: 25px;
   border: 1px solid var(--line);
@@ -1534,6 +1591,8 @@ input:focus-visible {
 
 .checkout-summary .summary-total {
   margin-top: 16px;
+  padding-top: 0;
+  border-top: 0;
 }
 
 .checkout-success-links {
@@ -1542,6 +1601,10 @@ input:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 18px;
+}
+
+.checkout-success-links .text-link {
+  margin: 0;
 }
 
 .order-success h1 {
@@ -1637,10 +1700,6 @@ input:focus-visible {
 .admin-page > .state-card {
   min-height: 340px;
   gap: 12px;
-}
-
-.admin-page > .state-card .eyebrow {
-  margin-bottom: 0;
 }
 
 .admin-page > .state-card .button {
@@ -2036,7 +2095,7 @@ input:focus-visible {
   }
 
   .hero-section {
-    min-height: 610px;
+    min-height: 420px;
   }
 
   .hero-content {
@@ -2056,10 +2115,6 @@ input:focus-visible {
   .detail-layout {
     grid-template-columns: 1fr 0.9fr;
     gap: 34px;
-  }
-
-  .detail-image {
-    min-height: 360px;
   }
 
   .cart-layout {
@@ -2091,10 +2146,6 @@ input:focus-visible {
 }
 
 @media (max-width: 640px) {
-  html {
-    scroll-padding-top: 76px;
-  }
-
   .header-inner {
     width: calc(100% - 36px);
     height: 72px;
@@ -2162,7 +2213,7 @@ input:focus-visible {
 
   .hero-section {
     width: calc(100% - 24px);
-    min-height: 650px;
+    min-height: 460px;
     margin-top: 12px;
     align-items: start;
     border-radius: 17px;
@@ -2178,7 +2229,7 @@ input:focus-visible {
 
   .hero-content {
     width: 100%;
-    padding: 43px 25px 160px;
+    padding: 36px 25px 100px;
   }
 
   .eyebrow {
@@ -2189,7 +2240,7 @@ input:focus-visible {
   }
 
   .hero-content h1 {
-    font-size: clamp(64px, 18vw, 88px);
+    font-size: clamp(44px, 12.5vw, 64px);
   }
 
   .hero-copy {
@@ -2221,6 +2272,8 @@ input:focus-visible {
   .intro-strip {
     width: calc(100% - 40px);
     min-height: 75px;
+    padding: 16px 0;
+    flex-wrap: wrap;
     justify-content: space-around;
     gap: 10px;
   }
@@ -2233,10 +2286,6 @@ input:focus-visible {
   }
 
   .strip-divider {
-    height: 15px;
-  }
-
-  .strip-spark {
     display: none;
   }
 
@@ -2365,8 +2414,6 @@ input:focus-visible {
   }
 
   .detail-image {
-    height: 290px;
-    min-height: 0;
     border-radius: 12px;
   }
 

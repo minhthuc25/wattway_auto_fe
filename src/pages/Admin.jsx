@@ -13,7 +13,6 @@ export default function Admin() {
         return (
             <section className="page-wrap admin-page">
                 <div className="state-card">
-                    <p className="eyebrow eyebrow-dark">WattWay Auto</p>
                     <h1>Admin access only<span className="lime-period">.</span></h1>
                     <p>Log in with an administrator account to view store reports.</p>
                     <Link className="button button-dark" to="/login">Log in <span aria-hidden="true">↗</span></Link>
@@ -25,10 +24,9 @@ export default function Admin() {
         return (
             <section className="page-wrap admin-page">
                 <div className="state-card">
-                    <p className="eyebrow eyebrow-dark">WattWay Auto</p>
                     <h1>Admin access only<span className="lime-period">.</span></h1>
                     <p>Your account doesn’t have permission to view store reports.</p>
-                    <Link className="text-link" to="/">Back to vehicles</Link>
+                    <Link className="text-link" to="/#inventory">Back to vehicles</Link>
                 </div>
             </section>
         )
@@ -37,7 +35,6 @@ export default function Admin() {
     return (
         <section className="page-wrap admin-page">
             <div className="page-heading">
-                <p className="eyebrow eyebrow-dark">Store overview</p>
                 <h1>Dashboard<span className="lime-period">.</span></h1>
             </div>
             <SalesReport />

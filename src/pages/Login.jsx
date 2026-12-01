@@ -32,12 +32,11 @@ export default function Login() {
             <section className="page-wrap login-success-page">
                 <div className="login-success-card">
                     <span className="empty-cart-mark" aria-hidden="true">✓</span>
-                    <p className="eyebrow eyebrow-dark">You’re all set</p>
                     <h1>You’re logged in<span className="lime-period">.</span></h1>
-                    <p className="login-success-copy">Welcome back, <strong>{user.firstName}</strong>. Your next electric ride is waiting.</p>
+                    <p className="login-success-copy">Welcome back, <strong>{user.firstName}</strong>.</p>
                     <div className="login-success-actions">
                         <Link className="button button-dark" to="/account">Go to my account <span aria-hidden="true">↗</span></Link>
-                        <Link className="text-link" to="/">Explore vehicles</Link>
+                        <Link className="text-link" to="/#inventory">Explore vehicles</Link>
                     </div>
                 </div>
             </section>
@@ -47,9 +46,8 @@ export default function Login() {
     return (
         <section className="account-page page-wrap">
             <div className="account-card">
-                <p className="eyebrow eyebrow-dark">Welcome back</p>
-                <h1>Good to see<br />you again<span className="lime-period">.</span></h1>
-                <p className="account-intro">Sign in to pick up where your next journey begins.</p>
+                <h1>Log in<span className="lime-period">.</span></h1>
+                <p className="account-intro">Pick up right where you left off.</p>
                 <form className="account-form" onSubmit={handleSubmit}>
                     <label htmlFor="login-username">Username</label>
                     <input id="login-username" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} required />

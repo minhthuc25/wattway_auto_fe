@@ -34,12 +34,11 @@ export default function Register() {
             <section className="page-wrap login-success-page">
                 <div className="login-success-card">
                     <span className="empty-cart-mark" aria-hidden="true">✓</span>
-                    <p className="eyebrow eyebrow-dark">Account created</p>
-                    <h1>Welcome to WattWay<span className="lime-period">.</span></h1>
+                    <h1>Account created<span className="lime-period">.</span></h1>
                     <p className="login-success-copy">Log in to get started.</p>
                     <div className="login-success-actions">
                         <Link className="button button-dark" to="/login">Log in <span aria-hidden="true">↗</span></Link>
-                        <Link className="text-link" to="/">Explore vehicles</Link>
+                        <Link className="text-link" to="/#inventory">Explore vehicles</Link>
                     </div>
                 </div>
             </section>
@@ -49,9 +48,8 @@ export default function Register() {
     return (
         <section className="account-page page-wrap">
             <div className="account-card">
-                <p className="eyebrow eyebrow-dark">Start your next chapter</p>
-                <h1>Make room<br />for what’s next<span className="lime-period">.</span></h1>
-                <p className="account-intro">Create your WattWay account and keep your next electric ride close.</p>
+                <h1>Create an account<span className="lime-period">.</span></h1>
+                <p className="account-intro">Join WattWay to book a test drive, bring your next EV home, and tell others how it drives.</p>
                 <form className="account-form" onSubmit={handleSubmit}>
                     <div className="form-row">
                         <div>

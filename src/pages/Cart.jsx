@@ -56,20 +56,19 @@ export default function Cart() {
         return <section className="page-wrap"><div className="state-card"><span className="loading-dot" /><p>Opening your garage...</p></div></section>
     }
     if (error) {
-        return <section className="page-wrap"><div className="state-card error-state" role="alert"><p className="eyebrow eyebrow-dark">Your garage</p><h2>We couldn’t load your cart.</h2><p>{error}</p></div></section>
+        return <section className="page-wrap"><div className="state-card error-state" role="alert"><p className="eyebrow eyebrow-dark">We hit a bump</p><h2>We couldn’t load your cart.</h2><p>{error}</p></div></section>
     }
     if (!cart || cart.items.length === 0) {
         return (
             <section className="page-wrap cart-page">
                 <div className="page-heading">
-                    <p className="eyebrow eyebrow-dark">Your shortlist</p>
                     <h1>Your cart<span className="lime-period">.</span></h1>
                 </div>
                 <div className="empty-cart">
                     <span className="empty-cart-mark" aria-hidden="true"><BoltIcon /></span>
-                    <h2>Nothing in the garage just yet.</h2>
-                    <p>Your next electric ride is out there. Take a look around.</p>
-                    <Link className="button button-dark" to="/">Explore vehicles <span aria-hidden="true">↗</span></Link>
+                    <h2>Your cart is empty.</h2>
+                    <p>Your next electric ride is out there. Find one you love and it’ll be waiting here.</p>
+                    <Link className="button button-dark" to="/#inventory">Explore vehicles <span aria-hidden="true">↗</span></Link>
                 </div>
             </section>
         )
@@ -79,7 +78,6 @@ export default function Cart() {
         <section className="page-wrap cart-page">
             <div className="page-heading cart-heading">
                 <div>
-                    <p className="eyebrow eyebrow-dark">Your shortlist</p>
                     <h1>Your cart<span className="lime-period">.</span></h1>
                 </div>
                 <button className="text-button" disabled={updating} onClick={emptyCart}>Empty cart</button>
@@ -93,7 +91,7 @@ export default function Cart() {
                                 {item.vehicle.imageUrl && <img src={item.vehicle.imageUrl} alt="" />}
                             </Link>
                             <div className="cart-item-info">
-                                <p className="vehicle-meta">{item.vehicle.year} · {item.vehicle.bodyType || 'Electric vehicle'}</p>
+                                <p className="vehicle-meta">{item.vehicle.year} · {item.vehicle.bodyType}</p>
                                 <h2><Link to={`/vehicles/${item.vehicleId}`}>{item.vehicle.make} {item.vehicle.model}</Link></h2>
                                 <p className="vehicle-trim">{item.vehicle.trim}</p>
                                 <div className="quantity-control" aria-label="Change quantity">
@@ -111,12 +109,11 @@ export default function Cart() {
                     ))}
                 </div>
                 <aside className="order-summary">
-                    <p className="eyebrow eyebrow-dark">The numbers</p>
+                    <p className="eyebrow eyebrow-dark">Order summary</p>
                     <div className="summary-row"><span>Vehicles</span><strong>{cart.itemCount}</strong></div>
                     <div className="summary-row summary-total"><span>Total</span><strong>{formatPrice(cart.total)}</strong></div>
-                    <p className="summary-note">Taxes and any applicable fees are calculated separately.</p>
                     <Link className="button button-dark summary-button" to="/checkout">Proceed to checkout <span aria-hidden="true">↗</span></Link>
-                    <Link className="summary-link" to="/">Keep exploring</Link>
+                    <Link className="summary-link" to="/#inventory">Keep exploring</Link>
                 </aside>
             </div>
         </section>

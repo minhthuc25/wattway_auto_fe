@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom'
+import { Routes, Route, Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import Catalog from './pages/Catalog.jsx'
 import Register from './pages/Register.jsx'
 import Login from './pages/Login.jsx'
@@ -46,18 +46,25 @@ export default function App() {
   const { user, setUser } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
+  const navigationType = useNavigationType()
   const [menuOpen, setMenuOpen] = useState(false)
 
+  // on every link click, go to the #section in the address or to the top of the page
+  // (the back and forward buttons keep the browser's own scroll position)
   useEffect(() => {
-    if (!location.hash) {
+    if (!location.hash && navigationType === 'POP') {
       return
     }
 
     const frame = window.requestAnimationFrame(() => {
-      document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ behavior: 'smooth' })
+      if (location.hash) {
+        document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ behavior: 'smooth' })
+      } else {
+        window.scrollTo({ top: 0, behavior: 'instant' })
+      }
     })
     return () => window.cancelAnimationFrame(frame)
-  }, [location.hash, location.pathname])
+  }, [location.key, location.hash, navigationType])
 
   async function handleLogout() {
     try {
@@ -84,8 +91,7 @@ export default function App() {
             <span className="brand-name">WATTWAY<br />AUTO</span>
           </Link>
           <nav className={`main-nav${menuOpen ? ' is-open' : ''}`} aria-label="Main navigation">
-            <Link to="/" onClick={closeMenu}>Explore</Link>
-            <Link to="/#inventory" onClick={closeMenu}>Our vehicles</Link>
+            <Link to="/#inventory" onClick={closeMenu}>Vehicles</Link>
             {user ? (
               <>
                 <Link to="/account" onClick={closeMenu}>My account</Link>
@@ -128,7 +134,7 @@ export default function App() {
           <Route path="/checkout" element={<ProtectedPage><Checkout /></ProtectedPage>} />
           <Route path="/account" element={<ProtectedPage><Account /></ProtectedPage>} />
           <Route path="/admin" element={<Admin />} />
-          <Route path="*" element={<section className="page-wrap"><div className="state-card"><h1>Page not found</h1><Link className="button button-dark" to="/">Back to vehicles</Link></div></section>} />
+          <Route path="*" element={<section className="page-wrap"><div className="state-card error-state"><p className="eyebrow eyebrow-dark">We hit a bump</p><h1>Page not found<span className="lime-period">.</span></h1><p>This page doesn’t exist. It may have moved, or the address may be mistyped.</p><Link className="button button-dark" to="/#inventory">Back to vehicles</Link></div></section>} />
         </Routes>
       </main>
 
