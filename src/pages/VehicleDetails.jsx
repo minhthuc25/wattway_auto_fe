@@ -1,6 +1,11 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { api } from '../api.js'
+import { formatPrice } from '../format.js'
+import Reviews from '../components/Reviews.jsx'
+import LoanCalculator from '../components/LoanCalculator.jsx'
+import SavingsCalculator from '../components/SavingsCalculator.jsx'
+import TestDriveForm from '../components/TestDriveForm.jsx'
 
 export default function VehicleDetails() {
     const { id } = useParams()
@@ -29,6 +34,11 @@ export default function VehicleDetails() {
         accidents = 'Yes'
     }
 
+    let image = <p>No image available</p>
+    if (vehicle.imageUrl) {
+        image = <img src={vehicle.imageUrl} alt={vehicle.year + ' ' + vehicle.make + ' ' + vehicle.model} width="400" />
+    }
+
     async function handleAddToCart() {
         setCartMessage('')
         setCartError('')
@@ -43,11 +53,12 @@ export default function VehicleDetails() {
     return (
         <div>
             <h2>{vehicle.year} {vehicle.make} {vehicle.model} {vehicle.trim}</h2>
-            <p>Price: {vehicle.price}</p>
+            <div>{image}</div>
+            <p>Price: {formatPrice(vehicle.price)}</p>
             <p>Condition: {vehicle.condition}</p>
             <p>Mileage (km): {vehicle.mileageKm}</p>
             <p>Range (km): {vehicle.rangeKm}</p>
-            <p>Battery: {vehicle.batteryKwh}</p>
+            <p>Battery: {vehicle.batteryKwh} kWh</p>
             <p>Colour: {vehicle.color}</p>
             <p>Body type: {vehicle.bodyType}</p>
             <p>Accidents: {accidents}</p>
@@ -57,6 +68,10 @@ export default function VehicleDetails() {
             <button onClick={handleAddToCart}>Add to cart</button>
             <p>{cartError}</p>
             <p>{cartMessage}</p>
+            <SavingsCalculator key={'savings-' + vehicle.id} vehicleId={vehicle.id} batteryKwh={vehicle.batteryKwh} rangeKm={vehicle.rangeKm} />
+            <LoanCalculator key={vehicle.id} vehiclePrice={vehicle.price} />
+            <TestDriveForm key={'test-drive-' + vehicle.id} vehicleId={vehicle.id} />
+            <Reviews vehicleId={vehicle.id} />
             <Link to="/">Back to vehicles</Link>
         </div>
     )
