@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { api } from '../api.js'
+import BoltIcon from './BoltIcon.jsx'
 
 const MAX_LENGTH = 300 // same limit as the API
 const HIDDEN_ON = ['/checkout', '/admin'] // hide the chatbot on these pages (checkout for security, admin is not necessary)
@@ -28,6 +29,14 @@ export default function ChatBox() {
     const [waiting, setWaiting] = useState(false)
     const [history, setHistory] = useState([]) // a log of the last questions and answers, sent so follow-up questions make sense
     const { pathname } = useLocation()
+    const messagesRef = useRef(null)
+
+    // scroll to the newest message whenever one is added (or the chat is opened)
+    useEffect(() => {
+        if (messagesRef.current) {
+            messagesRef.current.scrollTop = messagesRef.current.scrollHeight
+        }
+    }, [messages, waiting, open])
 
     async function handleSubmit(e) {
         e.preventDefault()
@@ -57,7 +66,7 @@ export default function ChatBox() {
         return null
     }
     if (!open) {
-        return <button className="chat-launcher" type="button" onClick={() => setOpen(true)}>Ask assistant <span aria-hidden="true">✳</span></button>
+        return <button className="chat-launcher" type="button" onClick={() => setOpen(true)}>Ask assistant <span aria-hidden="true"><BoltIcon /></span></button>
     }
 
     return (
@@ -67,7 +76,7 @@ export default function ChatBox() {
                 <div><h3>WattWay Assistant</h3><p>Here to help you find your next ride</p></div>
                 <button type="button" aria-label="Close assistant" onClick={() => setOpen(false)}>×</button>
             </header>
-            <div className="chat-messages" aria-live="polite">
+            <div className="chat-messages" aria-live="polite" ref={messagesRef}>
                 {messages.length === 0 && <p className="chat-welcome">Ask me about our vehicles, range, or finding the right fit.</p>}
                 {messages.map((message, index) => (
                     <p className={`chat-message ${message.from}`} key={index}>

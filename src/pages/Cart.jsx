@@ -1,17 +1,8 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api.js'
-import { getVehicleImage } from '../vehicleImage.js'
-
-function formatPrice(price) {
-    if (price === undefined || price === null || price === '') {
-        return '—'
-    }
-    const value = Number(price)
-    return Number.isFinite(value)
-        ? new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 }).format(value)
-        : price
-}
+import { formatPrice } from '../format.js'
+import BoltIcon from '../components/BoltIcon.jsx'
 
 export default function Cart() {
     const [cart, setCart] = useState(null)
@@ -75,7 +66,7 @@ export default function Cart() {
                     <h1>Your cart<span className="lime-period">.</span></h1>
                 </div>
                 <div className="empty-cart">
-                    <span className="empty-cart-mark" aria-hidden="true">✳</span>
+                    <span className="empty-cart-mark" aria-hidden="true"><BoltIcon /></span>
                     <h2>Nothing in the garage just yet.</h2>
                     <p>Your next electric ride is out there. Take a look around.</p>
                     <Link className="button button-dark" to="/">Explore vehicles <span aria-hidden="true">↗</span></Link>
@@ -99,7 +90,7 @@ export default function Cart() {
                     {cart.items.map((item) => (
                         <article className="cart-item" key={item.vehicleId}>
                             <Link className="cart-item-image" to={`/vehicles/${item.vehicleId}`}>
-                                <img src={getVehicleImage(item.vehicle)} alt="" />
+                                {item.vehicle.imageUrl && <img src={item.vehicle.imageUrl} alt="" />}
                             </Link>
                             <div className="cart-item-info">
                                 <p className="vehicle-meta">{item.vehicle.year} · {item.vehicle.bodyType || 'Electric vehicle'}</p>
