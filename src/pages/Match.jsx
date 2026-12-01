@@ -58,8 +58,8 @@ export default function Match() {
     } else if (matches && matches.length === 0) {
         results = (
             <div className="state-card">
-                <h2>No vehicles fit your budget and body type.</h2>
-                <p>Try a higher budget or any body type.</p>
+                <h2>We couldn’t find a vehicle that matches.</h2>
+                <p>None of our vehicles in stock can cover your daily driving on one charge within your budget and body type. Try changing your answers.</p>
             </div>
         )
     } else if (matches) {
@@ -111,9 +111,9 @@ export default function Match() {
                         <label htmlFor="match-style">Where do you mostly drive?</label>
                         <select id="match-style" value={drivingStyle} onChange={(e) => setDrivingStyle(e.target.value)}>
                             <option value="city">City</option>
+                            <option value="rural">Rural</option>
                             <option value="highway">Highway</option>
-                            <option value="rural">Rural roads</option>
-                            <option value="mixed">A mix of city and highway</option>
+                            <option value="mixed">A mix of all three</option>
                         </select>
                     </p>
                     <p>
