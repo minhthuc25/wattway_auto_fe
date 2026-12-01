@@ -72,7 +72,6 @@ export default function Register() {
             </div>
             <div className="account-image" aria-hidden="true">
                 <img src="/images/wattway-hero.png" alt="" />
-                <span>THE FUTURE LOOKS GOOD ON YOU</span>
             </div>
         </section>
     )
