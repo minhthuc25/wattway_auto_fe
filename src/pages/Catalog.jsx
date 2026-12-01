@@ -259,10 +259,10 @@ export default function Catalog() {
             <section className="closing-banner">
                 <span className="closing-spark" aria-hidden="true"><BoltIcon /></span>
                 <div>
-                    <p className="eyebrow">Your next chapter is electric</p>
-                    <h2>Ready when <em>you are.</em></h2>
+                    <p className="eyebrow">Not sure which EV fits?</p>
+                    <h2>Let our AI find <em>your match.</em></h2>
                 </div>
-                <a className="button button-outline-light" href="#inventory">Find your vehicle <span aria-hidden="true">↗</span></a>
+                <Link className="button button-outline-light" to="/match">Find my match <span aria-hidden="true">↗</span></Link>
             </section>
         </>
     )

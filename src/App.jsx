@@ -10,6 +10,7 @@ import Cart from './pages/Cart.jsx'
 import Checkout from './pages/Checkout.jsx'
 import Account from './pages/Account.jsx'
 import Admin from './pages/Admin.jsx'
+import Match from './pages/Match.jsx'
 import ChatBox from './components/ChatBox.jsx'
 
 function ProtectedPage({ children }) {
@@ -92,6 +93,7 @@ export default function App() {
           </Link>
           <nav className={`main-nav${menuOpen ? ' is-open' : ''}`} aria-label="Main navigation">
             <Link to="/#inventory" onClick={closeMenu}>Vehicles</Link>
+            <Link to="/match" onClick={closeMenu}>Find my match</Link>
             {user ? (
               <>
                 <Link to="/account" onClick={closeMenu}>My account</Link>
@@ -134,6 +136,7 @@ export default function App() {
           <Route path="/checkout" element={<ProtectedPage><Checkout /></ProtectedPage>} />
           <Route path="/account" element={<ProtectedPage><Account /></ProtectedPage>} />
           <Route path="/admin" element={<Admin />} />
+          <Route path="/match" element={<Match />} />
           <Route path="*" element={<section className="page-wrap"><div className="state-card error-state"><p className="eyebrow eyebrow-dark">We hit a bump</p><h1>Page not found<span className="lime-period">.</span></h1><p>This page doesn’t exist. It may have moved, or the address may be mistyped.</p><Link className="button button-dark" to="/#inventory">Back to vehicles</Link></div></section>} />
         </Routes>
       </main>

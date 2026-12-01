@@ -1412,12 +1412,14 @@ input:focus-visible {
   letter-spacing: -0.045em;
 }
 
-.detail-extras form {
+.detail-extras form,
+.match-form form {
   display: grid;
   gap: 12px;
 }
 
-.detail-extras form p {
+.detail-extras form p,
+.match-form form p {
   display: flex;
   margin: 0;
   flex-direction: column;
@@ -1429,6 +1431,9 @@ input:focus-visible {
 .detail-extras form input,
 .detail-extras form select,
 .detail-extras form textarea,
+.match-form input,
+.match-form select,
+.match-form textarea,
 .checkout-form input,
 .chat-form input {
   width: 100%;
@@ -1441,9 +1446,42 @@ input:focus-visible {
   font: inherit;
 }
 
-.detail-extras form textarea {
+.detail-extras form textarea,
+.match-form textarea {
   min-height: 90px;
   resize: vertical;
+}
+
+.match-intro {
+  max-width: 520px;
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.match-form form {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.match-form .match-notes {
+  grid-column: span 2;
+}
+
+.match-form button {
+  width: fit-content;
+}
+
+.match-page > .vehicle-grid,
+.match-page > .state-card {
+  margin-top: 24px;
+}
+
+.match-reason {
+  margin: 14px 0 0;
+  color: #4f5651;
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 .detail-extras form button,
@@ -2109,6 +2147,14 @@ input:focus-visible {
 }
 
 @media (max-width: 640px) {
+  .match-form form {
+    grid-template-columns: 1fr;
+  }
+
+  .match-form .match-notes {
+    grid-column: auto;
+  }
+
   .header-inner {
     width: calc(100% - 36px);
     height: 72px;
