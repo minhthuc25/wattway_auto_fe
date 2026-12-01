@@ -351,6 +351,7 @@ input:focus-visible {
 
 .inventory-section {
   width: min(1240px, calc(100% - 96px));
+  min-height: 100vh;
   margin: 0 auto;
   padding: 64px 0 110px;
 }
@@ -1604,6 +1605,12 @@ input:focus-visible {
   gap: 18px;
 }
 
+.denied-mark {
+  background: #f6dcd7;
+  color: #a23f32;
+}
+
+.checkout-success-links .button,
 .checkout-success-links .text-link {
   margin: 0;
 }

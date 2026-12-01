@@ -19,6 +19,7 @@ export default function Checkout() {
     const [submitting, setSubmitting] = useState(false)
     const [order, setOrder] = useState(null)
     const [message, setMessage] = useState('')
+    const [denied, setDenied] = useState('') // the server's message when the payment is declined
 
     useEffect(() => {
         Promise.all([api('GET', '/api/cart'), api('GET', '/api/users/me')])
@@ -49,11 +50,13 @@ export default function Checkout() {
             setOrder(json.data)
             setMessage(json.message)
         } catch (err) {
-            setOrderError(err.message)
             if (err.status === 402) { // payment denied, user must re-enter card
+                setDenied(err.message)
                 setCardNumber('')
                 setExpiry('')
                 setCvv('')
+            } else {
+                setOrderError(err.message)
             }
         } finally {
             setSubmitting(false)
@@ -77,6 +80,21 @@ export default function Checkout() {
                     <div className="checkout-success-links">
                         <Link className="button button-dark" to="/account">View your orders</Link>
                         <Link className="text-link" to="/#inventory">Back to vehicles</Link>
+                    </div>
+                </div>
+            </section>
+        )
+    }
+    if (denied) {
+        return (
+            <section className="page-wrap checkout-page">
+                <div className="order-success state-card" role="alert">
+                    <span className="empty-cart-mark denied-mark" aria-hidden="true">✕</span>
+                    <h1>{denied}<span className="lime-period">.</span></h1>
+                    <p>Your card wasn’t charged, and your vehicles are still in your cart.</p>
+                    <div className="checkout-success-links">
+                        <button className="button button-dark" type="button" onClick={() => setDenied('')}>Try again</button>
+                        <Link className="text-link" to="/account">View your orders</Link>
                     </div>
                 </div>
             </section>
