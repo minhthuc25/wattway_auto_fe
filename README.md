@@ -41,13 +41,15 @@ Open the local URL printed by Vite in your browser. Make sure the backend is run
 
 | Route | Description |
 | --- | --- |
-| `/` | Vehicle catalog. |
-| `/vehicles/:id` | Details for a vehicle, with an add-to-cart action. |
-| `/register` | Create an account, optionally with a default shipping address. |
+| `/` | Vehicle catalog, with search, filters, and sorting. |
+| `/vehicles/:id` | Details for a vehicle, with an add-to-cart action, savings and loan calculators, test-drive booking and reviews. |
+| `/match` | Find my match: answer a few questions about how you drive and get up to 3 vehicles picked by AI. |
+| `/register` | Create an account. |
 | `/login` | Log in to an account. |
 | `/cart` | View and update the signed-in user's cart. |
 | `/checkout` | Enter shipping and card details and place an order for the cart. |
-| `/account` | Change the default shipping address and view past orders, including denied ones. |
+| `/account` | Change the default shipping address, view past orders (including denied ones), and view or cancel test drives. |
+| `/admin` | Admins only: sales report by month and a live website usage report. |
 
 ## API usage
 
@@ -55,8 +57,19 @@ The frontend sends same-origin requests under `/api`; in development, Vite forwa
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
-| `GET` | `/api/vehicles` | Load the vehicle catalog. |
+| `GET` | `/api/vehicles` | Load the vehicle catalog, with the chosen filters and sort. |
 | `GET` | `/api/vehicles/:id` | Load vehicle details. |
+| `GET` | `/api/vehicles/:id/savings` | Calculate yearly savings compared with a gas car. |
+| `GET` | `/api/vehicles/:id/reviews` | Load a vehicle's reviews. |
+| `POST` | `/api/vehicles/:id/reviews` | Review a vehicle you have bought. |
+| `GET` | `/api/loan` | Calculate a loan's monthly payment. |
+| `POST` | `/api/test-drives` | Book a test drive. |
+| `GET` | `/api/test-drives` | Load the user's test drives. |
+| `PATCH` | `/api/test-drives/:id` | Cancel a test drive. |
+| `POST` | `/api/chat` | Ask the chatbot a question. |
+| `POST` | `/api/match` | Find the vehicles that best match how you drive. |
+| `GET` | `/api/analytics/sales` | Load the admin sales report. |
+| `GET` | `/api/analytics/usage` | Load the admin usage report. |
 | `POST` | `/api/users` | Register an account. |
 | `POST` | `/api/sessions` | Log in and receive a session token. |
 | `DELETE` | `/api/sessions/current` | Log out. |
