@@ -1499,6 +1499,21 @@ input:focus-visible {
   font-weight: 700;
 }
 
+.star-rating {
+  display: flex;
+  gap: 4px;
+}
+
+.detail-extras form .star-rating button {
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: #8d9f19;
+  font-size: 26px;
+  line-height: 1;
+}
+
 .detail-extras > section > p,
 .detail-extras > section > div > p {
   color: #727872;

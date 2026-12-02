@@ -96,11 +96,13 @@ export default function Reviews({ vehicleId }) {
                 <h4>Write a review</h4>
                 <p>
                     <label>Rating </label>
-                    {[1, 2, 3, 4, 5].map((n) => (
-                        <button type="button" key={n} onClick={() => setRating(n)} aria-label={n + ' stars'}>
-                            {n <= rating ? '★' : '☆'}
-                        </button>
-                    ))}
+                    <span className="star-rating">
+                        {[1, 2, 3, 4, 5].map((n) => (
+                            <button type="button" key={n} onClick={() => setRating(n)} aria-label={n + ' stars'}>
+                                {n <= rating ? '★' : '☆'}
+                            </button>
+                        ))}
+                    </span>
                 </p>
                 <p>
                     <label>Comment (optional) </label>
