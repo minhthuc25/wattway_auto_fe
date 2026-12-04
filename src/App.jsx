@@ -49,6 +49,24 @@ export default function App() {
   const navigate = useNavigate()
   const navigationType = useNavigationType()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [cartCount, setCartCount] = useState(0)
+
+  useEffect(() => {
+    if (!user) {
+      return
+    }
+
+    function loadCartCount() {
+      api('GET', '/api/cart')
+        .then((json) => setCartCount(json.data.itemCount))
+        .catch(() => setCartCount(0))
+    }
+    loadCartCount()
+    window.addEventListener('cart-changed', loadCartCount)
+    return () => window.removeEventListener('cart-changed', loadCartCount)
+  }, [user])
+
+  const shownCartCount = user ? cartCount : 0
 
   // on every link click, go to the #section in the address or to the top of the page
   // (the back and forward buttons keep the browser's own scroll position)
@@ -109,8 +127,9 @@ export default function App() {
           </nav>
           <div className="header-actions">
             {user && <span className="welcome-name">Hi, {user.firstName}</span>}
-            <Link className="icon-button cart-link" to="/cart" aria-label="View cart">
+            <Link className="icon-button cart-link" to="/cart" aria-label={shownCartCount > 0 ? `View cart, ${shownCartCount} ${shownCartCount === 1 ? 'item' : 'items'}` : 'View cart'}>
               <CartIcon />
+              {shownCartCount > 0 && <span className="cart-count" aria-hidden="true">{shownCartCount > 9 ? '9+' : shownCartCount}</span>}
             </Link>
             <button
               className="icon-button menu-toggle"

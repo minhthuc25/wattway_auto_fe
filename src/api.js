@@ -53,5 +53,8 @@ export async function api(method, path, body) {
         }
         throw new ApiError(res.status, message, json)
     }
+    if (method !== 'GET' && (path.startsWith('/api/cart') || path === '/api/orders')) {
+        window.dispatchEvent(new Event('cart-changed')) // the header's cart count reloads
+    }
     return json
 }
