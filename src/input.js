@@ -1,5 +1,16 @@
-const HTML_TAGS = /<[^>]*>/g
-const SCRIPT_PROTOCOL = /\b(?:javascript|vbscript|data)\s*:/gi
+// only real tags such as <script> or </b>, so text like "under < 300 km" is kept
+const HTML_TAGS = /<\/?[a-z][^<>]*>/gi
+// script links, and data: only when it starts a data URL such as data:text/html
+const SCRIPT_PROTOCOL = /\b(?:javascript|vbscript)\s*:|\bdata\s*:(?=\s*[a-z]+\/)/gi
+
+// sent as numbers, or as digit strings like a card number
+const NUMBER_FIELDS = new Set([
+    'vehicleId', 'quantity', 'rating', 'year', 'commuteKm', 'budget',
+    'number', 'cvv', 'price', 'downPayment', 'rate', 'months',
+    'kmPerYear', 'gasCarLPer100Km', 'gasPricePerL', 'electricityPricePerKwh',
+])
+// sent exactly as typed, apart from control characters
+const VERBATIM_FIELDS = new Set(['password'])
 
 function removeControlCharacters(value) {
     return Array.from(value, (character) => {
@@ -9,11 +20,7 @@ function removeControlCharacters(value) {
     }).join('')
 }
 
-export function sanitizeText(value, maxLength = 10000) {
-    if (typeof value !== 'string') {
-        return value
-    }
-
+function sanitizeText(value, maxLength = 10000) {
     return removeControlCharacters(value.normalize('NFKC'))
         .replace(HTML_TAGS, '')
         .replace(SCRIPT_PROTOCOL, '')
@@ -21,22 +28,10 @@ export function sanitizeText(value, maxLength = 10000) {
         .slice(0, maxLength)
 }
 
-export function sanitizeDigits(value, maxLength = 64) {
-    if (typeof value !== 'number') {
-        return String(value ?? '').replace(/[^0-9]/g, '').slice(0, maxLength)
-    }
-    return Number.isFinite(value) ? value : ''
-}
-
-export function sanitizeInput(value, maxLength) {
+// keeps digits and a decimal point in strings, and leaves real numbers alone
+function sanitizeNumber(value) {
     if (typeof value === 'string') {
-        return sanitizeText(value, maxLength)
-    }
-    if (Array.isArray(value)) {
-        return value.map((item) => sanitizeInput(item, maxLength))
-    }
-    if (value && typeof value === 'object') {
-        return sanitizePayload(value)
+        return value.replace(/[^0-9.]/g, '').slice(0, 64)
     }
     return value
 }
@@ -45,28 +40,19 @@ export function sanitizePayload(value) {
     if (typeof value === 'string') {
         return sanitizeText(value)
     }
-    if (typeof value !== 'object' || value === null) {
-        return value
-    }
     if (Array.isArray(value)) {
         return value.map(sanitizePayload)
     }
+    if (typeof value !== 'object' || value === null) {
+        return value
+    }
 
-    const digitFields = new Set([
-        'vehicleId', 'quantity', 'rating', 'year', 'commuteKm', 'budget',
-        'number', 'cvv', 'price', 'downPayment', 'rate', 'months',
-        'kmPerYear', 'gasCarLPer100Km', 'gasPricePerL', 'electricityPricePerKwh'
-    ])
-    const preservedFields = new Set(['password', 'token', 'cardNumber'])
     const result = {}
-
     for (const [key, fieldValue] of Object.entries(value)) {
-        if (preservedFields.has(key)) {
-            result[key] = typeof fieldValue === 'string'
-                ? removeControlCharacters(fieldValue).slice(0, 1024)
-                : fieldValue
-        } else if (digitFields.has(key)) {
-            result[key] = sanitizeDigits(fieldValue)
+        if (VERBATIM_FIELDS.has(key) && typeof fieldValue === 'string') {
+            result[key] = removeControlCharacters(fieldValue).slice(0, 1024)
+        } else if (NUMBER_FIELDS.has(key)) {
+            result[key] = sanitizeNumber(fieldValue)
         } else {
             result[key] = sanitizePayload(fieldValue)
         }
@@ -75,7 +61,7 @@ export function sanitizePayload(value) {
 }
 
 export function sanitizeApiPath(path) {
-    if (typeof path !== 'string' || !path.startsWith('/') || /^\/\//.test(path)) {
+    if (typeof path !== 'string' || !path.startsWith('/') || path.startsWith('//')) {
         throw new TypeError('Invalid API path')
     }
 
