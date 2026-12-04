@@ -2,10 +2,12 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, setToken } from '../api.js'
 import { useAuth } from '../Auth.jsx'
+import EyeIcon from '../components/EyeIcon.jsx'
 
 export default function Login() {
     const [username, setUsername] = useState('')
     const [password, setPassword] = useState('')
+    const [showPassword, setShowPassword] = useState(false)
     const [error, setError] = useState('')
     const [message, setMessage] = useState('')
     const { user, setUser, checkingLogin } = useAuth()
@@ -52,7 +54,12 @@ export default function Login() {
                     <label htmlFor="login-username">Username</label>
                     <input id="login-username" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} required />
                     <label htmlFor="login-password">Password</label>
-                    <input id="login-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+                    <div className="password-field">
+                        <input id="login-password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+                        <button className="password-toggle" type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword}>
+                            <EyeIcon open={showPassword} />
+                        </button>
+                    </div>
                     <button className="button button-dark" type="submit">Log in <span aria-hidden="true">↗</span></button>
                     {error && <p className="form-message is-error" role="alert">{error}</p>}
                     {message && <p className="form-message is-success" role="status">{message}</p>}

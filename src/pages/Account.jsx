@@ -102,7 +102,7 @@ export default function Account() {
                     </p>
                     <p>
                         <label htmlFor="account-country">Country</label>
-                        <input id="account-country" value="Canada" readOnly />
+                        <input id="account-country" value="Canada" disabled />
                     </p>
                     <p>
                         <label htmlFor="account-postal">Postal code</label>

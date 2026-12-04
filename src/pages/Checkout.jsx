@@ -141,7 +141,7 @@ export default function Checkout() {
                             </div>
                             <div>
                                 <label htmlFor="checkout-country">Country</label>
-                                <input id="checkout-country" value="Canada" readOnly />
+                                <input id="checkout-country" value="Canada" disabled />
                             </div>
                             <div>
                                 <label htmlFor="checkout-postal">Postal code</label>

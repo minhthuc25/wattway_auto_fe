@@ -35,7 +35,8 @@ body {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
 }
 
@@ -1264,6 +1265,53 @@ input:focus-visible {
   justify-content: space-between;
 }
 
+.account-form input:disabled,
+.checkout-form input:disabled {
+  background: #efeee8;
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.password-field {
+  position: relative;
+}
+
+.account-form .password-field input {
+  padding-right: 48px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.password-toggle:hover,
+.password-toggle:focus-visible {
+  color: var(--ink);
+}
+
+.eye-icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .form-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1671,7 +1719,8 @@ input:focus-visible {
   font-size: 12px;
 }
 
-.account-data-card input {
+.account-data-card input,
+.account-data-card select {
   width: 100%;
   min-height: 43px;
   padding: 9px 11px;
