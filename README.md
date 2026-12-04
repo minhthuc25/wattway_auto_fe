@@ -63,6 +63,7 @@ The frontend sends same-origin requests under `/api`; in development, Vite forwa
 | `GET` | `/api/vehicles/:id/reviews` | Load a vehicle's reviews. |
 | `POST` | `/api/vehicles/:id/reviews` | Review a vehicle you have bought. |
 | `GET` | `/api/loan` | Calculate a loan's monthly payment. |
+| `GET` | `/api/vehicles/:id/booked-slots` | Hide test drive times that are already booked. |
 | `POST` | `/api/test-drives` | Book a test drive. |
 | `GET` | `/api/test-drives` | Load the user's test drives. |
 | `PATCH` | `/api/test-drives/:id` | Cancel a test drive. |
