@@ -1711,22 +1711,12 @@ input:focus-visible {
   margin-bottom: 32px;
 }
 
-.admin-page > .page-heading h1,
-.admin-page > .state-card h1 {
+.admin-page > .page-heading h1 {
   font-family: 'Manrope', sans-serif;
   font-size: clamp(46px, 7vw, 76px);
   font-weight: 600;
   letter-spacing: -0.075em;
   line-height: 1;
-}
-
-.admin-page > .state-card {
-  min-height: 340px;
-  gap: 12px;
-}
-
-.admin-page > .state-card .button {
-  margin-top: 10px;
 }
 
 .report-panel {

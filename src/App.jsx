@@ -23,7 +23,7 @@ function ProtectedPage({ children }) {
     return (
       <section className="page-wrap">
         <div className="state-card">
-          <h1>Sign in to continue.</h1>
+          <h1>Sign in to continue<span className="lime-period">.</span></h1>
           <p>Your WattWay account keeps your cart, orders, and test drives together.</p>
           <Link className="button button-dark" to="/login">Log in <span aria-hidden="true">↗</span></Link>
         </div>

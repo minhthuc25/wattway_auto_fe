@@ -14,7 +14,7 @@ export default function Admin() {
             <section className="page-wrap admin-page">
                 <div className="state-card">
                     <h1>Admin access only<span className="lime-period">.</span></h1>
-                    <p>Log in with an administrator account to view store reports.</p>
+                    <p>Log in with an administrator account to view this page.</p>
                     <Link className="button button-dark" to="/login">Log in <span aria-hidden="true">↗</span></Link>
                 </div>
             </section>
@@ -25,7 +25,7 @@ export default function Admin() {
             <section className="page-wrap admin-page">
                 <div className="state-card">
                     <h1>Admin access only<span className="lime-period">.</span></h1>
-                    <p>Your account doesn’t have permission to view store reports.</p>
+                    <p>Your account doesn’t have permission to view this page.</p>
                     <Link className="text-link" to="/#inventory">Back to vehicles</Link>
                 </div>
             </section>
