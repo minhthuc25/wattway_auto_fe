@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api.js'
 import { formatPrice, formatDateTime } from '../format.js'
+import { PROVINCES } from '../provinces.js'
 
 const TEST_DRIVE_TYPES = { at_home: 'At home', virtual: 'Virtual' }
 
@@ -16,7 +17,6 @@ export default function Account() {
     const [street, setStreet] = useState('')
     const [city, setCity] = useState('')
     const [province, setProvince] = useState('')
-    const [country, setCountry] = useState('')
     const [postalCode, setPostalCode] = useState('')
     const [addressError, setAddressError] = useState('')
     const [addressMessage, setAddressMessage] = useState('')
@@ -30,8 +30,7 @@ export default function Account() {
             if (shipping) {
                 setStreet(shipping.street || '')
                 setCity(shipping.city || '')
-                setProvince(shipping.province || '')
-                setCountry(shipping.country || '')
+                setProvince(PROVINCES.some((p) => p.code === shipping.province) ? shipping.province : '')
                 setPostalCode(shipping.postalCode || '')
             }
             setOrders(ordersJson.data)
@@ -46,7 +45,7 @@ export default function Account() {
         setAddressError('')
         setAddressMessage('Saving...')
         try {
-            await api('PATCH', '/api/users/me', { defaultShipping: { street, city, province, country, postalCode } })
+            await api('PATCH', '/api/users/me', { defaultShipping: { street, city, province, country: 'Canada', postalCode } })
             setAddressMessage('Address saved')
         } catch (err) {
             setAddressMessage('')
@@ -96,11 +95,14 @@ export default function Account() {
                     </p>
                     <p>
                         <label htmlFor="account-province">Province</label>
-                        <input id="account-province" autoComplete="address-level1" value={province} onChange={(e) => setProvince(e.target.value)} />
+                        <select id="account-province" autoComplete="address-level1" value={province} onChange={(e) => setProvince(e.target.value)}>
+                            <option value="">Choose a province</option>
+                            {PROVINCES.map((p) => <option key={p.code} value={p.code}>{p.name}</option>)}
+                        </select>
                     </p>
                     <p>
                         <label htmlFor="account-country">Country</label>
-                        <input id="account-country" autoComplete="country-name" value={country} onChange={(e) => setCountry(e.target.value)} />
+                        <input id="account-country" value="Canada" readOnly />
                     </p>
                     <p>
                         <label htmlFor="account-postal">Postal code</label>

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api.js'
 import { formatPrice } from '../format.js'
+import { PROVINCES } from '../provinces.js'
 
 export default function Checkout() {
     const [cart, setCart] = useState(null)
@@ -10,7 +11,6 @@ export default function Checkout() {
     const [street, setStreet] = useState('')
     const [city, setCity] = useState('')
     const [province, setProvince] = useState('')
-    const [country, setCountry] = useState('')
     const [postalCode, setPostalCode] = useState('')
     const [cardNumber, setCardNumber] = useState('')
     const [expiry, setExpiry] = useState('')
@@ -29,8 +29,7 @@ export default function Checkout() {
             if (shipping) {
                 setStreet(shipping.street || '')
                 setCity(shipping.city || '')
-                setProvince(shipping.province || '')
-                setCountry(shipping.country || '')
+                setProvince(PROVINCES.some((p) => p.code === shipping.province) ? shipping.province : '')
                 setPostalCode(shipping.postalCode || '')
             }
         })
@@ -44,7 +43,7 @@ export default function Checkout() {
         setSubmitting(true) // disables the button so that a double click cannot place two orders
         try {
             const json = await api('POST', '/api/orders', {
-                shipping: { street, city, province, country, postalCode },
+                shipping: { street, city, province, country: 'Canada', postalCode },
                 card: { number: cardNumber, expiry, cvv },
             })
             setOrder(json.data)
@@ -112,6 +111,9 @@ export default function Checkout() {
         )
     }
 
+    const taxRate = PROVINCES.find((p) => p.code === province)?.taxRate ?? null
+    const tax = taxRate === null ? 0 : Math.round(cart.total * taxRate)
+
     return (
         <section className="page-wrap checkout-page">
             <div className="page-heading">
@@ -132,11 +134,14 @@ export default function Checkout() {
                             </div>
                             <div>
                                 <label htmlFor="checkout-province">Province</label>
-                                <input id="checkout-province" autoComplete="address-level1" value={province} onChange={(e) => setProvince(e.target.value)} required />
+                                <select id="checkout-province" autoComplete="address-level1" value={province} onChange={(e) => setProvince(e.target.value)} required>
+                                    <option value="">Choose a province</option>
+                                    {PROVINCES.map((p) => <option key={p.code} value={p.code}>{p.name}</option>)}
+                                </select>
                             </div>
                             <div>
                                 <label htmlFor="checkout-country">Country</label>
-                                <input id="checkout-country" autoComplete="country-name" value={country} onChange={(e) => setCountry(e.target.value)} required />
+                                <input id="checkout-country" value="Canada" readOnly />
                             </div>
                             <div>
                                 <label htmlFor="checkout-postal">Postal code</label>
@@ -174,7 +179,13 @@ export default function Checkout() {
                             <strong>{formatPrice(item.lineTotal)}</strong>
                         </div>
                     ))}
-                    <div className="summary-row summary-total"><span>Total</span><strong>{formatPrice(cart.total)}</strong></div>
+                    <div className="summary-row"><span>Subtotal</span><strong>{formatPrice(cart.total)}</strong></div>
+                    {taxRate === null ? (
+                        <div className="summary-row"><span>Tax</span><span>Choose a province</span></div>
+                    ) : (
+                        <div className="summary-row"><span>Tax ({+(taxRate * 100).toFixed(3)}%)</span><strong>{formatPrice(tax)}</strong></div>
+                    )}
+                    <div className="summary-row summary-total"><span>Total</span><strong>{formatPrice(cart.total + tax)}</strong></div>
                     <Link className="summary-link" to="/cart">Edit cart</Link>
                 </aside>
             </div>

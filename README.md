@@ -7,7 +7,7 @@ Wattway Auto is a React single-page application for browsing electric vehicles a
 - Browse the vehicle catalog and view vehicle details.
 - Create an account, log in, and log out.
 - Add vehicles to a cart, change quantities, remove individual items, and empty the cart.
-- Check out with a shipping address and card, and view past orders and a default shipping address on the account page.
+- Check out with a Canadian shipping address and card, with sales tax for the chosen province, and view past orders and a default shipping address on the account page.
 - Display loading states and API errors for data requests.
 
 ## Requirements
@@ -47,7 +47,7 @@ Open the local URL printed by Vite in your browser. Make sure the backend is run
 | `/register` | Create an account. |
 | `/login` | Log in to an account. |
 | `/cart` | View and update the signed-in user's cart. |
-| `/checkout` | Enter shipping and card details and place an order for the cart. |
+| `/checkout` | Enter shipping and card details, see the subtotal, tax and total, and place an order for the cart. |
 | `/account` | Change the default shipping address, view past orders (including denied ones), and view or cancel test drives. |
 | `/admin` | Admins only: sales report by month and a live website usage report. |
 
