@@ -1,3 +1,5 @@
+import { sanitizeApiPath, sanitizePayload } from './input.js'
+
 export class ApiError extends Error {
     constructor(status, message, body) {
         super(message)
@@ -19,8 +21,10 @@ export function setToken(token) {
 }
 
 export async function api(method, path, body) {
+    const safePath = sanitizeApiPath(path)
+    const safeBody = body === undefined ? undefined : sanitizePayload(body)
     const headers = {}
-    if (body !== undefined) {
+    if (safeBody !== undefined) {
         headers['Content-Type'] = 'application/json'
     }
 
@@ -30,18 +34,18 @@ export async function api(method, path, body) {
     }
 
     const options = { method, headers }
-    if (body !== undefined) {
-        options.body = JSON.stringify(body)
+    if (safeBody !== undefined) {
+        options.body = JSON.stringify(safeBody)
     }
 
-    const res = await fetch (path, options)
+    const res = await fetch (safePath, options)
 
     let json = null
     if (res.status !== 204) {
         json = await res.json().catch(() => null)
     }
 
-    if (res.status === 401 && token && path !== '/api/sessions') {
+    if (res.status === 401 && token && safePath !== '/api/sessions') {
         setToken(null)
         window.dispatchEvent(new Event('session-expired'))
     }
