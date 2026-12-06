@@ -1,21 +1,32 @@
 # York University - EECS 4413 - Group G Front-End Application
 
-Wattway Auto is a React single-page application for browsing electric vehicles and managing a shopping cart. It uses React Router for navigation and communicates with the Wattway Auto API.
+WattWay Auto is a React single-page application for browsing electric vehicles and managing a shopping cart. It uses React Router for navigation and communicates with the WattWay Auto API.
 
 ## Features
 
-- Browse the vehicle catalog and view vehicle details.
-- Create an account, log in, and log out.
+- Search and filter the vehicle catalog by make, model year, condition, accident history, availability, and body type; sort by price or mileage.
+- View vehicle specifications, an enlarged photo, yearly savings, loan estimates, booked test-drive slots, and customer reviews.
+- Use the AI vehicle-matcher or the WattWay Assistant chatbot to get personalized help and vehicle recommendations.
+- Create an account, log in, log out, and maintain a default Canadian shipping address.
 - Add vehicles to a cart, change quantities, remove individual items, and empty the cart.
-- Check out with a Canadian shipping address and card, with sales tax for the chosen province, and view past orders and a default shipping address on the account page.
+- Check out with a Canadian shipping address and card, calculate province-specific tax, handle payment denials, and view past orders.
+- Book at-home or virtual test drives and view or cancel existing bookings.
+- For admin accounts, view monthly sales reports and a website usage report that refreshes every 10 seconds.
 - Display loading states and API errors for data requests.
+
+## Tech stack
+
+- React 19 and React Router 7
+- Vite 8
+- ESLint 10
+- JavaScript and CSS
 
 ## Requirements
 
 - Node.js and npm.
-- The Wattway Auto backend running at `http://localhost:3000`.
+- The WattWay Auto backend running locally.
 
-The Vite development server proxies requests beginning with `/api` to the backend at `http://localhost:3000` (see `vite.config.js`).
+The Vite development server proxies requests beginning with `/api` to the local backend (see `vite.config.js`).
 
 ## Getting started
 
@@ -26,7 +37,13 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite in your browser. Make sure the backend is running before using features that load or modify vehicles, accounts, sessions, or carts.
+Open the local URL printed by Vite in your browser. Make sure the backend is running before using features that load or modify vehicles, accounts, sessions, carts, or orders.
+
+## Deployment
+
+The included `vercel.json` configuration serves the React application through Vercel and rewrites same-origin `/api/*` requests to the configured backend. The final SPA route fallback sends unmatched frontend routes to `index.html`.
+
+Create a production build with `npm run build`; Vite writes it to `dist/`.
 
 ## Available scripts
 
@@ -41,8 +58,8 @@ Open the local URL printed by Vite in your browser. Make sure the backend is run
 
 | Route | Description |
 | --- | --- |
-| `/` | Vehicle catalog, with search, filters, and sorting. |
-| `/vehicles/:id` | Details for a vehicle, with an add-to-cart action, savings and loan calculators, test-drive booking and reviews. |
+| `/` | Vehicle catalog, with search, filters, sorting, and stock status. |
+| `/vehicles/:id` | Vehicle details, including an add-to-cart action, savings and loan calculators, test-drive booking, and reviews. |
 | `/match` | Find my match: answer a few questions about how you drive and get up to 3 vehicles picked by AI. |
 | `/register` | Create an account. |
 | `/login` | Log in to an account. |
