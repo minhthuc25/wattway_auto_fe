@@ -1,4 +1,4 @@
-# York University - EECS 4413 - Group G Front-End Application
+# York University - EECS 4413 - Group G - WattWay Auto Front-End Application
 
 Wattway Auto is a React single-page application for browsing electric vehicles and managing a shopping cart. It uses React Router for navigation and communicates with the Wattway Auto API.
 
